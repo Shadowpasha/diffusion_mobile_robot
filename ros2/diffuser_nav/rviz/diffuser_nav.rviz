@@ -1,0 +1,79 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+    Property Tree Widget:
+      Expanded:
+        - /Global Options1
+      Splitter Ratio: 0.5
+  - Class: rviz_common/Views
+    Name: Views
+Visualization Manager:
+  Class: ""
+  Displays:
+    - Class: rviz_default_plugins/Grid
+      Enabled: true
+      Name: Grid
+      Plane: XY
+      Plane Cell Count: 16
+      Cell Size: 0.5
+    - Class: rviz_default_plugins/TF
+      Enabled: true
+      Name: TF
+    - Class: rviz_default_plugins/Map
+      Enabled: true
+      Name: Map
+      Topic:
+        Value: /map
+    - Class: rviz_default_plugins/LaserScan
+      Enabled: true
+      Name: LaserScan
+      Size (m): 0.04
+      Style: Flat Squares
+      Topic:
+        Value: /scan
+    - Class: rviz_default_plugins/Path
+      Color: 0; 255; 128
+      Enabled: true
+      Line Style: Lines
+      Line Width: 0.04
+      Name: Diffuser Planned Path
+      Topic:
+        Value: /diffuser/planned_path
+    - Class: rviz_default_plugins/Path
+      Color: 170; 85; 255
+      Enabled: true
+      Line Style: Lines
+      Line Width: 0.03
+      Name: Diffuser Executed Path
+      Topic:
+        Value: /diffuser/executed_path
+    - Class: rviz_default_plugins/Path
+      Color: 255; 170; 0
+      Enabled: true
+      Line Style: Lines
+      Line Width: 0.03
+      Name: Nav2 Recorded Path
+      Topic:
+        Value: /diffuser/recorded_path
+    - Class: rviz_default_plugins/MarkerArray
+      Enabled: true
+      Name: Diffuser Markers
+      Topic:
+        Value: /diffuser/markers
+  Global Options:
+    Fixed Frame: map
+  Tools:
+    - Class: rviz_default_plugins/Interact
+    - Class: rviz_default_plugins/MoveCamera
+    - Class: rviz_default_plugins/SetInitialPose
+      Topic:
+        Value: /initialpose
+    - Class: rviz_default_plugins/SetGoal
+      Topic:
+        Value: /goal_pose
+  Views:
+    Current:
+      Class: rviz_default_plugins/TopDownOrtho
+      Scale: 80
+      X: 0
+      Y: 0

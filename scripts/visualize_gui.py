@@ -143,6 +143,11 @@ class DiffusionPolicy:
         control_mode='actions',
         waypoint_lookahead=0.45,
         n_candidates=4,
+        use_ddim=False,
+        ddim_steps=10,
+        use_warm_start=False,
+        warm_start_step=12,
+        warm_steps=4,
         device=None,
     ):
         self.plan_stride = plan_stride
@@ -153,9 +158,15 @@ class DiffusionPolicy:
         self.control_mode = control_mode
         self.waypoint_lookahead = waypoint_lookahead
         self.n_candidates = 1 if guided else max(1, int(n_candidates))
+        self.use_ddim = use_ddim
+        self.ddim_steps = ddim_steps
+        self.use_warm_start = use_warm_start
+        self.warm_start_step = warm_start_step
+        self.warm_steps = warm_steps
         self.device = device or ('cuda' if torch.cuda.is_available() else 'cpu')
         self.action_queue = []
         self.current_plan = None
+        self.current_raw_traj = None
         self.current_goal = None
         self.current_obstacles = None
         self._plan_step_count = 0
@@ -209,6 +220,7 @@ class DiffusionPolicy:
     def reset(self, goal=None, obstacles=None):
         self.action_queue.clear()
         self.current_plan = None
+        self.current_raw_traj = None
         self._plan_step_count = 0
         self._wp_idx = 1
         if goal is not None:
@@ -330,7 +342,22 @@ class DiffusionPolicy:
                 )
             else:
                 with torch.no_grad():
-                    samples = self.diffusion(conditions, verbose=False)
+                    if self.use_warm_start and self.current_raw_traj is not None:
+                        samples = self.diffusion.warm_start_sample_loop(
+                            self.current_raw_traj,
+                            conditions,
+                            stride=self.plan_stride,
+                            warm_start_step=self.warm_start_step,
+                            n_warm_steps=self.warm_steps,
+                        )
+                    elif self.use_ddim:
+                        samples = self.diffusion.ddim_sample_loop(
+                            shape,
+                            conditions,
+                            n_ddim_steps=self.ddim_steps,
+                        )
+                    else:
+                        samples = self.diffusion(conditions, verbose=False)
 
             trajectories = utils.to_np(samples.trajectories)
             best_idx = 0
@@ -345,6 +372,7 @@ class DiffusionPolicy:
                         best_cost = cand_cost
                         best_idx = k
 
+            self.current_raw_traj = samples.trajectories[best_idx:best_idx+1].repeat(batch_size, 1, 1)
             normed_acts = trajectories[best_idx, :, :self.dataset.action_dim]
             acts = self.dataset.normalizer.unnormalize(normed_acts, 'actions')
             normed_preds = trajectories[best_idx, :, self.dataset.action_dim:]
@@ -373,6 +401,11 @@ def run_simulation_test(
     tie_endpoint=True,
     control_mode='actions',
     n_candidates=4,
+    use_ddim=False,
+    ddim_steps=10,
+    use_warm_start=False,
+    warm_start_step=12,
+    warm_steps=4,
     step_delay=0.02,
     headless=False,
     save_video_path=None,
@@ -383,6 +416,7 @@ def run_simulation_test(
     print(f'=== Starting MuJoCo Simulation Test ===')
     print(f'Policy: {policy_type.upper()} | Episodes: {num_episodes} | Max steps: {max_steps} | Headless: {headless}')
     print(f'Guided: {guided} (scale: {guide_scale}) | Tie Endpoint: {tie_endpoint} | Control Mode: {control_mode}')
+    print(f'DDIM: {use_ddim} (steps: {ddim_steps}) | Warm-Start: {use_warm_start} (noise step: {warm_start_step}, steps: {warm_steps})')
     print(f'Visualizations: LiDAR={show_lidar} | Diffuser Path={show_path}')
 
     if policy_type == 'diffusion':
@@ -394,6 +428,11 @@ def run_simulation_test(
             tie_endpoint=tie_endpoint,
             control_mode=control_mode,
             n_candidates=n_candidates,
+            use_ddim=use_ddim,
+            ddim_steps=ddim_steps,
+            use_warm_start=use_warm_start,
+            warm_start_step=warm_start_step,
+            warm_steps=warm_steps,
         )
         n_lidar_beams = max(1, policy.dataset.observation_dim - 11)
         env = MobileRobotEnv(
@@ -563,6 +602,11 @@ if __name__ == '__main__':
     parser.add_argument('--no_tie_endpoint', action='store_true', help='Disable fixing terminal step to goal')
     parser.add_argument('--control_mode', type=str, default='actions', choices=['actions', 'waypoints'], help='Execute predicted actions directly or follow generated waypoints via PD tracker')
     parser.add_argument('--n_candidates', type=int, default=4, help='Parallel candidate trajectories scored by LiDAR clearance per replan (unguided)')
+    parser.add_argument('--ddim', action='store_true', help='Use fast deterministic DDIM sampling instead of 50-step DDPM')
+    parser.add_argument('--ddim_steps', type=int, default=10, help='Number of DDIM steps (e.g. 5 to 10)')
+    parser.add_argument('--warm_start', action='store_true', help='Warm-start replanning from shifted previous trajectory')
+    parser.add_argument('--warm_step', type=int, default=12, help='Warm-start noise injection step')
+    parser.add_argument('--warm_denoise_steps', type=int, default=4, help='Number of reverse steps for warm-start')
 
     args = parser.parse_args()
     run_simulation_test(
@@ -576,6 +620,11 @@ if __name__ == '__main__':
         tie_endpoint=not args.no_tie_endpoint,
         control_mode=args.control_mode,
         n_candidates=args.n_candidates,
+        use_ddim=args.ddim,
+        ddim_steps=args.ddim_steps,
+        use_warm_start=args.warm_start,
+        warm_start_step=args.warm_step,
+        warm_steps=args.warm_denoise_steps,
         step_delay=args.delay,
         headless=args.headless,
         save_video_path=args.save_video,

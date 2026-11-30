@@ -182,6 +182,80 @@ class GaussianDiffusion(nn.Module):
         return Sample(x, values, chain)
 
     @torch.no_grad()
+    def ddim_sample_loop(self, shape, cond, n_ddim_steps=10, eta=0.0, verbose=False):
+        device = self.betas.device
+        batch_size = shape[0]
+        x = torch.randn(shape, device=device)
+        x = apply_conditioning(x, cond, self.action_dim)
+
+        times = torch.linspace(0, self.n_timesteps - 1, n_ddim_steps).round().long().to(device)
+        for i in reversed(range(len(times))):
+            t_val = times[i].item()
+            t_prev_val = times[i - 1].item() if i > 0 else -1
+            t = make_timesteps(batch_size, t_val, device)
+
+            x_recon = self.predict_start_from_noise(x, t=t, noise=self.model(x, cond, t))
+            if self.clip_denoised:
+                x_recon.clamp_(-1., 1.)
+            x_recon = apply_conditioning(x_recon, cond, self.action_dim)
+
+            alpha_t = self.alphas_cumprod[t_val]
+            alpha_t_prev = self.alphas_cumprod[t_prev_val] if t_prev_val >= 0 else torch.tensor(1.0, device=device)
+
+            eps = (x - torch.sqrt(alpha_t) * x_recon) / torch.sqrt(torch.clamp(1.0 - alpha_t, min=1e-8))
+
+            if eta > 0 and t_prev_val >= 0:
+                sigma = eta * torch.sqrt((1.0 - alpha_t_prev) / (1.0 - alpha_t)) * torch.sqrt(1.0 - alpha_t / alpha_t_prev)
+                noise = torch.randn_like(x)
+            else:
+                sigma = 0.0
+                noise = 0.0
+
+            dir_xt = torch.sqrt(torch.clamp(1.0 - alpha_t_prev - sigma**2, min=0.0)) * eps
+            x = torch.sqrt(alpha_t_prev) * x_recon + dir_xt + sigma * noise
+            x = apply_conditioning(x, cond, self.action_dim)
+
+        values = torch.zeros(len(x), device=device)
+        return Sample(x, values, None)
+
+    @torch.no_grad()
+    def warm_start_sample_loop(self, prev_trajectory, cond, stride=6, warm_start_step=12, n_warm_steps=4, eta=0.0):
+        device = self.betas.device
+        batch_size = prev_trajectory.shape[0]
+
+        x_init = prev_trajectory.clone().to(device)
+        if stride < x_init.shape[1]:
+            x_init[:, :-stride] = prev_trajectory[:, stride:]
+            x_init[:, -stride:] = prev_trajectory[:, -1:]
+        x_init = apply_conditioning(x_init, cond, self.action_dim)
+
+        t_warm = make_timesteps(batch_size, warm_start_step, device)
+        x = self.q_sample(x_init, t=t_warm)
+        x = apply_conditioning(x, cond, self.action_dim)
+
+        times = torch.linspace(0, warm_start_step, n_warm_steps).round().long().to(device)
+        for i in reversed(range(len(times))):
+            t_val = times[i].item()
+            t_prev_val = times[i - 1].item() if i > 0 else -1
+            t = make_timesteps(batch_size, t_val, device)
+
+            x_recon = self.predict_start_from_noise(x, t=t, noise=self.model(x, cond, t))
+            if self.clip_denoised:
+                x_recon.clamp_(-1., 1.)
+            x_recon = apply_conditioning(x_recon, cond, self.action_dim)
+
+            alpha_t = self.alphas_cumprod[t_val]
+            alpha_t_prev = self.alphas_cumprod[t_prev_val] if t_prev_val >= 0 else torch.tensor(1.0, device=device)
+
+            eps = (x - torch.sqrt(alpha_t) * x_recon) / torch.sqrt(torch.clamp(1.0 - alpha_t, min=1e-8))
+            dir_xt = torch.sqrt(torch.clamp(1.0 - alpha_t_prev, min=0.0)) * eps
+            x = torch.sqrt(alpha_t_prev) * x_recon + dir_xt
+            x = apply_conditioning(x, cond, self.action_dim)
+
+        values = torch.zeros(len(x), device=device)
+        return Sample(x, values, None)
+
+    @torch.no_grad()
     def conditional_sample(self, cond, horizon=None, **sample_kwargs):
         '''
             conditions : [ (time, state), ... ]
