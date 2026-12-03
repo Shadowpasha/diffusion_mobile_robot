@@ -11,23 +11,23 @@
   },
   "checkpoint_logdir": "logs/MobileRobotNav-v0/diffusion/navigation_H128_T50",
   "inference_latency_ms": {
-    "pytorch_ddpm_50_steps": 1020.18,
-    "pytorch_ddim_10_steps": 214.12,
-    "pytorch_ddim_5_steps": 100.31,
-    "pytorch_warm_start_4_steps": 76.71,
-    "onnx_cpu_single_pass": 7.46,
-    "onnx_cpu_ddim_10_steps_est": 74.6,
-    "onnx_cpu_ddim_5_steps_est": 37.3,
-    "onnx_cpu_warm_start_4_steps_est": 29.84
+    "pytorch_ddpm_50_steps": 15995.69,
+    "pytorch_ddim_10_steps": 640.16,
+    "pytorch_ddim_5_steps": 315.32,
+    "pytorch_warm_start_4_steps": 264.79,
+    "onnx_cpu_single_pass": 16.67,
+    "onnx_cpu_ddim_10_steps_est": 166.69,
+    "onnx_cpu_ddim_5_steps_est": 83.35,
+    "onnx_cpu_warm_start_4_steps_est": 66.68
   },
   "speedup_vs_baseline": {
     "pytorch_ddpm_50_steps": 1.0,
-    "pytorch_ddim_10_steps": 4.76,
-    "pytorch_ddim_5_steps": 10.17,
-    "pytorch_warm_start_4_steps": 13.3,
-    "onnx_cpu_ddim_10_steps_est": 13.68,
-    "onnx_cpu_ddim_5_steps_est": 27.35,
-    "onnx_cpu_warm_start_4_steps_est": 34.19
+    "pytorch_ddim_10_steps": 24.99,
+    "pytorch_ddim_5_steps": 50.73,
+    "pytorch_warm_start_4_steps": 60.41,
+    "onnx_cpu_ddim_10_steps_est": 95.96,
+    "onnx_cpu_ddim_5_steps_est": 191.92,
+    "onnx_cpu_warm_start_4_steps_est": 239.9
   },
   "closed_loop_mujoco_eval": {
     "ddpm_50_steps_10ep": {

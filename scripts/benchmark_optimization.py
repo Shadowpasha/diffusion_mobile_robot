@@ -60,6 +60,7 @@ def run_benchmarks(logdir='logs/MobileRobotNav-v0/diffusion/navigation_H128_T50'
     if not os.path.exists(onnx_path):
         print(f'Exporting ONNX model to {onnx_path}...')
         export_onnx_model(diff_gpu.model, onnx_path)
+        diff_gpu = diff_gpu.to(device).eval()
     onnx_size_mb = os.path.getsize(onnx_path) / (1024 * 1024)
     print(f'ONNX model available: {onnx_path} ({onnx_size_mb:.2f} MB)')
 

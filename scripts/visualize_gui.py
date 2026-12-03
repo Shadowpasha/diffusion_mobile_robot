@@ -142,7 +142,7 @@ class DiffusionPolicy:
         tie_endpoint=True,
         control_mode='actions',
         waypoint_lookahead=0.45,
-        n_candidates=4,
+        n_candidates=8,
         use_ddim=False,
         ddim_steps=10,
         use_warm_start=False,
@@ -249,9 +249,9 @@ class DiffusionPolicy:
             ], axis=-1)
             dists = np.linalg.norm(near_pts[:, None, :] - hits[None, :, :], axis=-1)
             min_surface_dist = np.min(dists, axis=1)
-            # Robot radius is 0.28m; penalize predicted positions within 0.42m of any LiDAR hit
-            clearance_violation = np.maximum(0.42 - min_surface_dist, 0.0)
-            cost += 120.0 * float(np.sum(clearance_violation ** 2)) + 15.0 * float(np.max(clearance_violation))
+            # Robot enclosing radius is 0.44m; penalize predicted positions within 0.72m of any LiDAR hit
+            clearance_violation = np.maximum(0.72 - min_surface_dist, 0.0)
+            cost += 120.0 * float(np.sum(clearance_violation ** 2)) + 20.0 * float(np.max(clearance_violation))
 
         wall_violation = np.maximum(np.abs(near_pts) - 3.55, 0.0)
         cost += 50.0 * float(np.sum(wall_violation ** 2))
@@ -390,28 +390,122 @@ class DiffusionPolicy:
         return self.action_queue.pop(0)
 
 
+class TeleopPolicy:
+    """
+    Keyboard teleoperation policy for manual driving in MuJoCo.
+    Uses Arrow keys so MuJoCo's built-in W/A/S/D viewer hotkeys are not triggered:
+      Up Arrow    : Forward
+      Down Arrow  : Reverse
+      Left Arrow  : Steer Left
+      Right Arrow : Steer Right
+      Backspace   : Discard & restart current episode
+    """
+    def __init__(self):
+        self.reset_requested = False
+        self.current_plan = None
+        self._is_windows = (os.name == 'nt')
+        if self._is_windows:
+            import ctypes
+            self._user32 = ctypes.windll.user32
+
+    def reset(self, goal=None, obstacles=None):
+        self.reset_requested = False
+
+    def _key_down(self, vk_code):
+        if not self._is_windows:
+            return False
+        return bool(self._user32.GetAsyncKeyState(vk_code) & 0x8000)
+
+    def key_callback(self, keycode):
+        # GLFW keycode: Backspace=259
+        if keycode == 259:
+            self.reset_requested = True
+
+    def act(self, obs, goal=None, obstacles=None):
+        if self._key_down(0x08):  # Backspace
+            self.reset_requested = True
+
+        fwd = 0.0
+        steer = 0.0
+        if self._key_down(0x26):  # Up Arrow
+            fwd += 0.85
+        if self._key_down(0x28):  # Down Arrow
+            fwd -= 0.65
+        if self._key_down(0x25):  # Left Arrow
+            steer += 0.85
+        if self._key_down(0x27):  # Right Arrow
+            steer -= 0.85
+
+        return np.array([fwd, steer], dtype=np.float32)
+
+
+def _append_manual_episodes(dataset_path, episodes, repeat=1):
+    """Append manual episodes to Diffuser's .npz dataset (backing up original first)."""
+    if not episodes:
+        return 0
+    expanded = episodes * max(1, int(repeat))
+    new_obs = np.concatenate([ep['observations'] for ep in expanded], axis=0).astype(np.float32)
+    new_act = np.concatenate([ep['actions'] for ep in expanded], axis=0).astype(np.float32)
+    new_rew = np.concatenate([np.asarray(ep['rewards']).reshape(-1) for ep in expanded], axis=0).astype(np.float32)
+    new_term = np.concatenate([np.asarray(ep['terminals']).reshape(-1) for ep in expanded], axis=0).astype(bool)
+    new_to = np.concatenate([np.asarray(ep['timeouts']).reshape(-1) for ep in expanded], axis=0).astype(bool)
+
+    if os.path.exists(dataset_path):
+        import shutil
+        backup_path = dataset_path.replace('.npz', '_pre_manual_backup.npz')
+        if not os.path.exists(backup_path):
+            shutil.copy2(dataset_path, backup_path)
+            print(f'Backed up dataset before manual append to: {backup_path}')
+        with np.load(dataset_path) as data:
+            if data['rewards'].ndim == 2:
+                new_rew = new_rew[:, None]
+                new_term = new_term[:, None]
+                new_to = new_to[:, None]
+            obs_arr = np.concatenate([data['observations'], new_obs], axis=0)
+            act_arr = np.concatenate([data['actions'], new_act], axis=0)
+            rew_arr = np.concatenate([data['rewards'], new_rew], axis=0)
+            term_arr = np.concatenate([data['terminals'], new_term], axis=0)
+            to_arr = np.concatenate([data['timeouts'], new_to], axis=0)
+    else:
+        os.makedirs(os.path.dirname(os.path.abspath(dataset_path)), exist_ok=True)
+        obs_arr, act_arr, rew_arr, term_arr, to_arr = new_obs, new_act, new_rew, new_term, new_to
+
+    np.savez_compressed(
+        dataset_path,
+        observations=obs_arr,
+        actions=act_arr,
+        rewards=rew_arr,
+        terminals=term_arr,
+        timeouts=to_arr,
+    )
+    return len(new_obs)
+
+
 def run_simulation_test(
     num_episodes=3,
     max_steps=160,
     policy_type='diffusion',
     logdir='logs/MobileRobotNav-v0/diffusion/navigation_H128_T50',
-    plan_stride=6,
+    plan_stride=4,
     guided=False,
     guide_scale=0.05,
     tie_endpoint=True,
     control_mode='actions',
-    n_candidates=4,
+    n_candidates=8,
     use_ddim=False,
     ddim_steps=10,
     use_warm_start=False,
     warm_start_step=12,
     warm_steps=4,
-    step_delay=0.02,
+    step_delay=0.05,
     headless=False,
     save_video_path=None,
     terminate_on_collision=False,
     show_lidar=True,
     show_path=True,
+    save_dataset=False,
+    dataset_path='data/mobile_robot_dataset.npz',
+    repeat_manual=1,
 ):
     print(f'=== Starting MuJoCo Simulation Test ===')
     print(f'Policy: {policy_type.upper()} | Episodes: {num_episodes} | Max steps: {max_steps} | Headless: {headless}')
@@ -441,6 +535,17 @@ def run_simulation_test(
             n_lidar_beams=n_lidar_beams,
             randomize_obstacles=True,
         )
+    elif policy_type == 'teleop':
+        env = MobileRobotEnv(
+            max_episode_steps=max_steps,
+            terminate_on_collision=True,
+            n_lidar_beams=48,
+            lidar_max_range=6.0,
+            randomize_obstacles=True,
+        )
+        policy = TeleopPolicy()
+        print('[ TeleopPolicy ] Controls: Arrow Keys (Up/Down/Left/Right), Backspace (Discard & restart episode).')
+        print('[ TeleopPolicy ] Collisions automatically end and discard the episode; only collision-free goal reaches are saved.')
     else:
         env = MobileRobotEnv(
             max_episode_steps=max_steps,
@@ -450,6 +555,7 @@ def run_simulation_test(
         policy = NavigationExpertPolicy(env, noise_std=0.05)
 
     recorded_frames = []
+    collected_episodes = []
     stats = {
         'episodes': 0,
         'successes': 0,
@@ -460,7 +566,8 @@ def run_simulation_test(
 
     viewer_ctx = None
     if not headless:
-        viewer_ctx = mujoco.viewer.launch_passive(env.model, env.data)
+        key_cb = getattr(policy, 'key_callback', None)
+        viewer_ctx = mujoco.viewer.launch_passive(env.model, env.data, key_callback=key_cb)
         viewer_ctx.cam.distance = 9.0
         viewer_ctx.cam.elevation = -45.0
         viewer_ctx.cam.azimuth = 90.0
@@ -487,6 +594,8 @@ def run_simulation_test(
             print(f'Start: [{start_pos[0]:.2f}, {start_pos[1]:.2f}] -> Goal: [{goal_pos[0]:.2f}, {goal_pos[1]:.2f}] (Distance: {initial_dist:.2f} m)')
 
             had_collision = False
+            ep_obs, ep_act, ep_rew, ep_term, ep_to = [], [], [], [], []
+            started_moving = (policy_type != 'teleop')
             for step in range(max_steps):
                 if viewer_ctx is not None and not viewer_ctx.is_running():
                     break
@@ -494,8 +603,22 @@ def run_simulation_test(
                 step_start = time.time()
 
                 action = policy.act(obs, goal=env.current_goal, obstacles=env.obstacles)
-                obs, reward, done, info = env.step(action)
+                if getattr(policy, 'reset_requested', False):
+                    print('Episode reset requested by user (R). Discarding.')
+                    break
 
+                next_obs, reward, done, info = env.step(action)
+
+                if not started_moving and np.any(np.abs(action) > 1e-3):
+                    started_moving = True
+                if started_moving:
+                    ep_obs.append(obs.copy())
+                    ep_act.append(np.asarray(action, dtype=np.float32))
+                    ep_rew.append([float(reward)])
+                    ep_term.append([bool(info['reached_goal'])])
+                    ep_to.append([bool(done and not info['reached_goal'])])
+
+                obs = next_obs
                 if info['collision']:
                     had_collision = True
 
@@ -552,6 +675,17 @@ def run_simulation_test(
                 stats['collisions'] += 1
 
             print(f'Result: {outcome} | Steps: {step + 1}/{max_steps} | Final Dist: {info["dist_to_goal"]:.2f} m | Collided: {had_collision}')
+            if save_dataset and info['reached_goal'] and not had_collision and len(ep_obs) >= 5:
+                collected_episodes.append({
+                    'observations': np.asarray(ep_obs, dtype=np.float32),
+                    'actions': np.asarray(ep_act, dtype=np.float32),
+                    'rewards': np.asarray(ep_rew, dtype=np.float32),
+                    'terminals': np.asarray(ep_term, dtype=bool),
+                    'timeouts': np.asarray(ep_to, dtype=bool),
+                })
+                print(f'  [Recorded clean episode ({len(ep_obs)} steps) for dataset]')
+            elif save_dataset and (had_collision or not info['reached_goal']):
+                print('  [Skipped saving episode because it did not reach goal collision-free]')
             if not headless:
                 time.sleep(0.5)
 
@@ -561,6 +695,10 @@ def run_simulation_test(
         if offscreen_renderer is not None:
             offscreen_renderer.close()
         env.close()
+
+    if save_dataset and len(collected_episodes) > 0:
+        added = _append_manual_episodes(dataset_path, collected_episodes, repeat=repeat_manual)
+        print(f'\nAppended {len(collected_episodes)} episode(s) (x{repeat_manual} = {added} transitions) to: {dataset_path}')
 
     # Save recorded video if requested
     if save_video_path and len(recorded_frames) > 0:
@@ -585,12 +723,12 @@ def run_simulation_test(
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='MuJoCo Simulation Testing for Navigation Policy')
-    parser.add_argument('--policy', type=str, default='diffusion', choices=['diffusion', 'expert'], help='Policy to evaluate (diffusion or expert)')
+    parser.add_argument('--policy', type=str, default='diffusion', choices=['diffusion', 'expert', 'teleop'], help='Policy to evaluate (diffusion, expert, or manual keyboard teleop)')
     parser.add_argument('--logdir', type=str, default='logs/MobileRobotNav-v0/diffusion/navigation_H128_T50', help='Trained model log directory')
     parser.add_argument('--episodes', type=int, default=3, help='Number of test episodes')
     parser.add_argument('--max_steps', type=int, default=160, help='Maximum steps per episode')
-    parser.add_argument('--stride', type=int, default=6, help='Replanning stride (number of steps executed per plan generation)')
-    parser.add_argument('--delay', type=float, default=0.02, help='Playback delay between simulation steps')
+    parser.add_argument('--stride', type=int, default=4, help='Replanning stride (number of steps executed per plan generation)')
+    parser.add_argument('--delay', type=float, default=0.05, help='Playback delay between simulation steps')
     parser.add_argument('--headless', action='store_true', help='Run headless without launching desktop GUI window')
     parser.add_argument('--save_video', type=str, default='data/diffusion_sim_eval.mp4', help='Path to save MP4 evaluation recording')
     parser.add_argument('--terminate_on_collision', action='store_true', help='Immediately terminate episode on obstacle collision')
@@ -601,12 +739,15 @@ if __name__ == '__main__':
     parser.add_argument('--guide_scale', type=float, default=0.05, help='Scale of analytical cost guidance gradient')
     parser.add_argument('--no_tie_endpoint', action='store_true', help='Disable fixing terminal step to goal')
     parser.add_argument('--control_mode', type=str, default='actions', choices=['actions', 'waypoints'], help='Execute predicted actions directly or follow generated waypoints via PD tracker')
-    parser.add_argument('--n_candidates', type=int, default=4, help='Parallel candidate trajectories scored by LiDAR clearance per replan (unguided)')
+    parser.add_argument('--n_candidates', type=int, default=8, help='Parallel candidate trajectories scored by LiDAR clearance per replan (unguided)')
     parser.add_argument('--ddim', action='store_true', help='Use fast deterministic DDIM sampling instead of 50-step DDPM')
     parser.add_argument('--ddim_steps', type=int, default=10, help='Number of DDIM steps (e.g. 5 to 10)')
     parser.add_argument('--warm_start', action='store_true', help='Warm-start replanning from shifted previous trajectory')
     parser.add_argument('--warm_step', type=int, default=12, help='Warm-start noise injection step')
     parser.add_argument('--warm_denoise_steps', type=int, default=4, help='Number of reverse steps for warm-start')
+    parser.add_argument('--save_dataset', action='store_true', help='Append clean successful episodes to --dataset_path')
+    parser.add_argument('--dataset_path', type=str, default='data/mobile_robot_dataset.npz', help='Dataset .npz path for --save_dataset')
+    parser.add_argument('--repeat_manual', type=int, default=1, help='Repeat saved manual episodes N times to balance dataset weight')
 
     args = parser.parse_args()
     run_simulation_test(
@@ -631,5 +772,8 @@ if __name__ == '__main__':
         terminate_on_collision=args.terminate_on_collision,
         show_lidar=not args.no_lidar,
         show_path=not args.no_path,
+        save_dataset=args.save_dataset,
+        dataset_path=args.dataset_path,
+        repeat_manual=args.repeat_manual,
     )
 

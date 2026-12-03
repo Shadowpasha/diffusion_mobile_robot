@@ -108,9 +108,9 @@ def append_episodes_to_npz(dataset_path, episodes):
 
     new_obs = np.concatenate([ep['observations'] for ep in episodes], axis=0).astype(np.float32)
     new_act = np.concatenate([ep['actions'] for ep in episodes], axis=0).astype(np.float32)
-    new_rew = np.concatenate([ep['rewards'] for ep in episodes], axis=0).astype(np.float32)
-    new_term = np.concatenate([ep['terminals'] for ep in episodes], axis=0).astype(bool)
-    new_to = np.concatenate([ep['timeouts'] for ep in episodes], axis=0).astype(bool)
+    new_rew = np.concatenate([np.asarray(ep['rewards']).reshape(-1) for ep in episodes], axis=0).astype(np.float32)
+    new_term = np.concatenate([np.asarray(ep['terminals']).reshape(-1) for ep in episodes], axis=0).astype(bool)
+    new_to = np.concatenate([np.asarray(ep['timeouts']).reshape(-1) for ep in episodes], axis=0).astype(bool)
 
     if os.path.exists(dataset_path):
         backup_path = dataset_path.replace('.npz', '_pre_ros2_backup.npz')
@@ -123,6 +123,10 @@ def append_episodes_to_npz(dataset_path, episodes):
                     f"Observation dim mismatch: dataset has {data['observations'].shape[1]}, "
                     f"new data has {new_obs.shape[1]}"
                 )
+            if data['rewards'].ndim == 2:
+                new_rew = new_rew[:, None]
+                new_term = new_term[:, None]
+                new_to = new_to[:, None]
             obs_arr = np.concatenate([data['observations'], new_obs], axis=0)
             act_arr = np.concatenate([data['actions'], new_act], axis=0)
             rew_arr = np.concatenate([data['rewards'], new_rew], axis=0)

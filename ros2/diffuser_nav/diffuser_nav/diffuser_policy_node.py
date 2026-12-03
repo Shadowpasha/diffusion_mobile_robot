@@ -276,8 +276,8 @@ class DiffuserPolicyNode(Node):
                 y + lidar[valid] * np.sin(angles[valid]),
             ], axis=-1)
             dists = np.linalg.norm(near_pts[:, None, :] - hits[None, :, :], axis=-1)
-            viol = np.maximum(0.42 - np.min(dists, axis=1), 0.0)
-            cost += 120.0 * float(np.sum(viol ** 2)) + 15.0 * float(np.max(viol))
+            viol = np.maximum(0.72 - np.min(dists, axis=1), 0.0)
+            cost += 120.0 * float(np.sum(viol ** 2)) + 20.0 * float(np.max(viol))
         diffs = np.diff(near_pts, axis=0)
         cost += 2.0 * float(np.sum(diffs ** 2))
         return cost

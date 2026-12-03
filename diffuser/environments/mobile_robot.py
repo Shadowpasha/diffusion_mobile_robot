@@ -31,7 +31,7 @@ class MobileRobotEnv(gym.Env):
         self.randomize_obstacles = randomize_obstacles
         self.n_lidar_beams = n_lidar_beams
         self.lidar_max_range = float(lidar_max_range)
-        self.lidar_origin_z = 0.20
+        self.lidar_origin_z = 0.34
 
         if xml_path is None:
             base_dir = os.path.dirname(__file__)
@@ -82,10 +82,10 @@ class MobileRobotEnv(gym.Env):
             [-1.6, -1.6],
         ], dtype=np.float32)
         self.obstacle_radius = 0.5
-        self.robot_radius = 0.28
+        self.robot_radius = 0.44
         self.arena_limit = 3.4
-        self.wheel_radius = 0.075
-        self.track_width = 0.44
+        self.wheel_radius = 0.100
+        self.track_width = 0.590
 
         # Action: [thrust_v in [-1, 1], steer_omega in [-1, 1]]
         self.action_space = spaces.Box(
@@ -201,7 +201,7 @@ class MobileRobotEnv(gym.Env):
             np.random.seed(seed)
         return [seed]
 
-    def _is_valid_point(self, point, min_dist_obs=0.9):
+    def _is_valid_point(self, point, min_dist_obs=1.26):
         if np.any(np.abs(point) > self.arena_limit):
             return False
         for obs in self.obstacles:
@@ -209,7 +209,7 @@ class MobileRobotEnv(gym.Env):
                 return False
         return True
 
-    def _sample_valid_position(self, min_dist_obs=0.95):
+    def _sample_valid_position(self, min_dist_obs=1.26):
         for _ in range(200):
             pt = np.random.uniform(-self.arena_limit, self.arena_limit, size=(2,)).astype(np.float32)
             if self._is_valid_point(pt, min_dist_obs=min_dist_obs):
@@ -293,8 +293,8 @@ class MobileRobotEnv(gym.Env):
         action = np.clip(np.asarray(action, dtype=np.float32), -1.0, 1.0)
         a_v, a_omega = float(action[0]), float(action[1])
 
-        f_thrust = a_v * 18.0
-        tau_steer = a_omega * 5.0
+        f_thrust = a_v * 24.0
+        tau_steer = a_omega * 38.0
 
         for _ in range(self.substeps):
             theta = float(self.data.qpos[2])
@@ -537,7 +537,7 @@ class GlobalNavigationExpertPolicy:
         noise_std=0.015,
         resolution=0.1,
         lookahead_dist=0.45,
-        safe_margin=0.92,
+        safe_margin=1.24,
     ):
         self.env = env
         self.noise_std = noise_std
@@ -666,7 +666,18 @@ class GlobalNavigationExpertPolicy:
 
         steer_cmd = np.clip(3.2 * angle_err - 0.35 * omega, -1.0, 1.0)
         speed = 0.95 if dist_goal > 0.8 else max(0.35, dist_goal / 0.8)
-        forward_cmd = np.clip(np.cos(angle_err) * speed, 0.15, 1.0)
+
+        # Slow down near obstacles using forward LiDAR cone so the dataset teaches obstacle-aware speed control
+        lidar = obs[11:]
+        if len(lidar) >= 12:
+            cone = max(3, len(lidar) // 8)
+            front_min = float(min(lidar[0], np.min(lidar[1:1 + cone]), np.min(lidar[-cone:])))
+            if front_min < 1.45:
+                obs_speed = float(np.clip((front_min - 0.55) / 0.90, 0.28, 1.0))
+                speed = min(speed, obs_speed)
+
+        min_fwd = 0.0 if abs(angle_err) > 0.95 else 0.12
+        forward_cmd = np.clip(np.cos(angle_err) * speed, min_fwd, 1.0)
 
         if self.noise_std > 0:
             forward_cmd += np.random.normal(0, self.noise_std)
