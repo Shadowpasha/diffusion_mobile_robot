@@ -1,0 +1,153 @@
+{
+    "action_weight": 10,
+    "add_extras": {
+        "_string": "<bound method Parser.add_extras of Parser(prog='train.py', usage=None, description=None, formatter_class=<class 'argparse.HelpFormatter'>, conflict_handler='error', add_help=True)>",
+        "_type": "python_object (type = method)",
+        "_value": "gASV4wYAAAAAAACMCGJ1aWx0aW5zlIwHZ2V0YXR0cpSTlIwIX19tYWluX1+UjAZQYXJzZXKUk5QpgZR9lCiMEWdlbmVyYXRlX2V4cF9uYW1llGgCaAZoCIaUUpSMDnByZXByb2Nlc3NfZm5zlF2UjA1jbGlwX2Rlbm9pc2VklIiMGWdyYWRpZW50X2FjY3VtdWxhdGVfZXZlcnmUSwGMDXNhdmVfcGFyYWxsZWyUiYwDZGltlEtAjAlhdHRlbnRpb26UiIwIZXhwX25hbWWUjB1kaWZmdXNpb24vbmF2aWdhdGlvbl9IMTI4X1Q1MJSMCWxvc3NfdHlwZZSMAmwylIwJZGlmZnVzaW9ulIwYbW9kZWxzLkdhdXNzaWFuRGlmZnVzaW9ulIwNbG9zc19kaXNjb3VudJRHP++uFHrhR66MBmRldmljZZSMBGN1ZGGUjAZjb25maWeUjBFjb25maWcubmF2aWdhdGlvbpSMDGxvc3Nfd2VpZ2h0c5R9lChLAEdAGAAAAAAAAEsBR0AYAAAAAAAASwJHQAAAAAAAAABLA0dAAAAAAAAAAEsER0AAAAAAAAAASwVHQAAAAAAAAABLC0c/wzMzMzMzM0sMRz/DMzMzMzMzSw1HP8MzMzMzMzNLDkc/wzMzMzMzM0sPRz/DMzMzMzMzSxBHP8MzMzMzMzNLEUc/wzMzMzMzM0sSRz/DMzMzMzMzSxNHP8MzMzMzMzNLFEc/wzMzMzMzM0sVRz/DMzMzMzMzSxZHP8MzMzMzMzNLF0c/wzMzMzMzM0sYRz/DMzMzMzMzSxlHP8MzMzMzMzNLGkc/wzMzMzMzM0sbRz/DMzMzMzMzSxxHP8MzMzMzMzNLHUc/wzMzMzMzM0seRz/DMzMzMzMzSx9HP8MzMzMzMzNLIEc/wzMzMzMzM0shRz/DMzMzMzMzSyJHP8MzMzMzMzNLI0c/wzMzMzMzM0skRz/DMzMzMzMzSyVHP8MzMzMzMzNLJkc/wzMzMzMzM0snRz/DMzMzMzMzSyhHP8MzMzMzMzNLKUc/wzMzMzMzM0sqRz/DMzMzMzMzSytHP8MzMzMzMzNLLEc/wzMzMzMzM0stRz/DMzMzMzMzSy5HP8MzMzMzMzNLL0c/wzMzMzMzM0swRz/DMzMzMzMzSzFHP8MzMzMzMzNLMkc/wzMzMzMzM0szRz/DMzMzMzMzSzRHP8MzMzMzMzNLNUc/wzMzMzMzM0s2Rz/DMzMzMzMzSzdHP8MzMzMzMzNLOEc/wzMzMzMzM0s5Rz/DMzMzMzMzSzpHP8MzMzMzMzN1jAdsb2diYXNllIwEbG9nc5SMBmNvbW1pdJROjA1sZWFybmluZ19yYXRllEc/Kjbi6xxDLYwGcHJlZml4lIwUZGlmZnVzaW9uL25hdmlnYXRpb26UjAtzYW1wbGVfZnJlcZRNiBOMC3VzZV9wYWRkaW5nlImMCmFkZF9leHRyYXOUaAJoBmgnhpRSlIwKbm9ybWFsaXplcpSMEExpbWl0c05vcm1hbGl6ZXKUjBFuX3N0ZXBzX3Blcl9lcG9jaJRN6AOMCHNhdmVwYXRolIw0bG9nc1xNb2JpbGVSb2JvdE5hdi12MFxkaWZmdXNpb24vbmF2aWdhdGlvbl9IMTI4X1Q1MJSMC25fcmVmZXJlbmNllEsIjARzZWVklE6MCHJlbmRlcmVylIwYdXRpbHMuTmF2aWdhdGlvblJlbmRlcmVylIwKZ2V0X2NvbW1pdJRoAmgGaDOGlFKUjA1uX3RyYWluX3N0ZXBzlE0wdYwGYnVja2V0lE6MDWV2YWxfZnN0cmluZ3OUaAJoBmg4hpRSlIwFbW9kZWyUjBNtb2RlbHMuVGVtcG9yYWxVbmV0lIwLcmVhZF9jb25maWeUaAJoBmg9hpRSlIwMc2V0X2xvYWRiYXNllGgCaAZoQIaUUpSMCmJhdGNoX3NpemWUS0CMCXNhdmVfZnJlcZRNiBOMCXNhdmVfZGlmZpRoAmgGaEWGlFKUjAduX3NhdmVzlEsKjAZsb2FkZXKUjB5kYXRhc2V0cy5OYXZpZ2F0aW9uR29hbERhdGFzZXSUjAllbWFfZGVjYXmURz/v1wo9cKPXjAhzZXRfc2VlZJRoAmgGaEyGlFKUjA9wcmVkaWN0X2Vwc2lsb26UiYwHaG9yaXpvbpRLgIwJZGltX211bHRzlEsBSwJLBIeUjAVta2RpcpRoAmgGaFOGlFKUjA1hY3Rpb25fd2VpZ2h0lEsKjBFuX2RpZmZ1c2lvbl9zdGVwc5RLMowHZGF0YXNldJSMEU1vYmlsZVJvYm90TmF2LXYwlIwPbWF4X3BhdGhfbGVuZ3RolE1IAXViaCeGlFKULg=="
+    },
+    "attention": true,
+    "batch_size": 64,
+    "bucket": null,
+    "clip_denoised": true,
+    "commit": null,
+    "config": "config.navigation",
+    "dataset": "MobileRobotNav-v0",
+    "device": "cuda",
+    "diffusion": "models.GaussianDiffusion",
+    "dim": 64,
+    "dim_mults": {
+        "_type": "tuple",
+        "_value": [
+            1,
+            2,
+            4
+        ]
+    },
+    "ema_decay": 0.995,
+    "eval_fstrings": {
+        "_string": "<bound method Parser.eval_fstrings of Parser(prog='train.py', usage=None, description=None, formatter_class=<class 'argparse.HelpFormatter'>, conflict_handler='error', add_help=True)>",
+        "_type": "python_object (type = method)",
+        "_value": "gASV4wYAAAAAAACMCGJ1aWx0aW5zlIwHZ2V0YXR0cpSTlIwIX19tYWluX1+UjAZQYXJzZXKUk5QpgZR9lCiMEWdlbmVyYXRlX2V4cF9uYW1llGgCaAZoCIaUUpSMDnByZXByb2Nlc3NfZm5zlF2UjA1jbGlwX2Rlbm9pc2VklIiMGWdyYWRpZW50X2FjY3VtdWxhdGVfZXZlcnmUSwGMDXNhdmVfcGFyYWxsZWyUiYwDZGltlEtAjAlhdHRlbnRpb26UiIwIZXhwX25hbWWUjB1kaWZmdXNpb24vbmF2aWdhdGlvbl9IMTI4X1Q1MJSMCWxvc3NfdHlwZZSMAmwylIwJZGlmZnVzaW9ulIwYbW9kZWxzLkdhdXNzaWFuRGlmZnVzaW9ulIwNbG9zc19kaXNjb3VudJRHP++uFHrhR66MBmRldmljZZSMBGN1ZGGUjAZjb25maWeUjBFjb25maWcubmF2aWdhdGlvbpSMDGxvc3Nfd2VpZ2h0c5R9lChLAEdAGAAAAAAAAEsBR0AYAAAAAAAASwJHQAAAAAAAAABLA0dAAAAAAAAAAEsER0AAAAAAAAAASwVHQAAAAAAAAABLC0c/wzMzMzMzM0sMRz/DMzMzMzMzSw1HP8MzMzMzMzNLDkc/wzMzMzMzM0sPRz/DMzMzMzMzSxBHP8MzMzMzMzNLEUc/wzMzMzMzM0sSRz/DMzMzMzMzSxNHP8MzMzMzMzNLFEc/wzMzMzMzM0sVRz/DMzMzMzMzSxZHP8MzMzMzMzNLF0c/wzMzMzMzM0sYRz/DMzMzMzMzSxlHP8MzMzMzMzNLGkc/wzMzMzMzM0sbRz/DMzMzMzMzSxxHP8MzMzMzMzNLHUc/wzMzMzMzM0seRz/DMzMzMzMzSx9HP8MzMzMzMzNLIEc/wzMzMzMzM0shRz/DMzMzMzMzSyJHP8MzMzMzMzNLI0c/wzMzMzMzM0skRz/DMzMzMzMzSyVHP8MzMzMzMzNLJkc/wzMzMzMzM0snRz/DMzMzMzMzSyhHP8MzMzMzMzNLKUc/wzMzMzMzM0sqRz/DMzMzMzMzSytHP8MzMzMzMzNLLEc/wzMzMzMzM0stRz/DMzMzMzMzSy5HP8MzMzMzMzNLL0c/wzMzMzMzM0swRz/DMzMzMzMzSzFHP8MzMzMzMzNLMkc/wzMzMzMzM0szRz/DMzMzMzMzSzRHP8MzMzMzMzNLNUc/wzMzMzMzM0s2Rz/DMzMzMzMzSzdHP8MzMzMzMzNLOEc/wzMzMzMzM0s5Rz/DMzMzMzMzSzpHP8MzMzMzMzN1jAdsb2diYXNllIwEbG9nc5SMBmNvbW1pdJROjA1sZWFybmluZ19yYXRllEc/Kjbi6xxDLYwGcHJlZml4lIwUZGlmZnVzaW9uL25hdmlnYXRpb26UjAtzYW1wbGVfZnJlcZRNiBOMC3VzZV9wYWRkaW5nlImMCmFkZF9leHRyYXOUaAJoBmgnhpRSlIwKbm9ybWFsaXplcpSMEExpbWl0c05vcm1hbGl6ZXKUjBFuX3N0ZXBzX3Blcl9lcG9jaJRN6AOMCHNhdmVwYXRolIw0bG9nc1xNb2JpbGVSb2JvdE5hdi12MFxkaWZmdXNpb24vbmF2aWdhdGlvbl9IMTI4X1Q1MJSMC25fcmVmZXJlbmNllEsIjARzZWVklE6MCHJlbmRlcmVylIwYdXRpbHMuTmF2aWdhdGlvblJlbmRlcmVylIwKZ2V0X2NvbW1pdJRoAmgGaDOGlFKUjA1uX3RyYWluX3N0ZXBzlE0wdYwGYnVja2V0lE6MDWV2YWxfZnN0cmluZ3OUaAJoBmg4hpRSlIwFbW9kZWyUjBNtb2RlbHMuVGVtcG9yYWxVbmV0lIwLcmVhZF9jb25maWeUaAJoBmg9hpRSlIwMc2V0X2xvYWRiYXNllGgCaAZoQIaUUpSMCmJhdGNoX3NpemWUS0CMCXNhdmVfZnJlcZRNiBOMCXNhdmVfZGlmZpRoAmgGaEWGlFKUjAduX3NhdmVzlEsKjAZsb2FkZXKUjB5kYXRhc2V0cy5OYXZpZ2F0aW9uR29hbERhdGFzZXSUjAllbWFfZGVjYXmURz/v1wo9cKPXjAhzZXRfc2VlZJRoAmgGaEyGlFKUjA9wcmVkaWN0X2Vwc2lsb26UiYwHaG9yaXpvbpRLgIwJZGltX211bHRzlEsBSwJLBIeUjAVta2RpcpRoAmgGaFOGlFKUjA1hY3Rpb25fd2VpZ2h0lEsKjBFuX2RpZmZ1c2lvbl9zdGVwc5RLMowHZGF0YXNldJSMEU1vYmlsZVJvYm90TmF2LXYwlIwPbWF4X3BhdGhfbGVuZ3RolE1IAXViaDiGlFKULg=="
+    },
+    "exp_name": "diffusion/navigation_H128_T50",
+    "generate_exp_name": {
+        "_string": "<bound method Parser.generate_exp_name of Parser(prog='train.py', usage=None, description=None, formatter_class=<class 'argparse.HelpFormatter'>, conflict_handler='error', add_help=True)>",
+        "_type": "python_object (type = method)",
+        "_value": "gASV4wYAAAAAAACMCGJ1aWx0aW5zlIwHZ2V0YXR0cpSTlIwIX19tYWluX1+UjAZQYXJzZXKUk5QpgZR9lCiMEWdlbmVyYXRlX2V4cF9uYW1llGgCaAZoCIaUUpSMDnByZXByb2Nlc3NfZm5zlF2UjA1jbGlwX2Rlbm9pc2VklIiMGWdyYWRpZW50X2FjY3VtdWxhdGVfZXZlcnmUSwGMDXNhdmVfcGFyYWxsZWyUiYwDZGltlEtAjAlhdHRlbnRpb26UiIwIZXhwX25hbWWUjB1kaWZmdXNpb24vbmF2aWdhdGlvbl9IMTI4X1Q1MJSMCWxvc3NfdHlwZZSMAmwylIwJZGlmZnVzaW9ulIwYbW9kZWxzLkdhdXNzaWFuRGlmZnVzaW9ulIwNbG9zc19kaXNjb3VudJRHP++uFHrhR66MBmRldmljZZSMBGN1ZGGUjAZjb25maWeUjBFjb25maWcubmF2aWdhdGlvbpSMDGxvc3Nfd2VpZ2h0c5R9lChLAEdAGAAAAAAAAEsBR0AYAAAAAAAASwJHQAAAAAAAAABLA0dAAAAAAAAAAEsER0AAAAAAAAAASwVHQAAAAAAAAABLC0c/wzMzMzMzM0sMRz/DMzMzMzMzSw1HP8MzMzMzMzNLDkc/wzMzMzMzM0sPRz/DMzMzMzMzSxBHP8MzMzMzMzNLEUc/wzMzMzMzM0sSRz/DMzMzMzMzSxNHP8MzMzMzMzNLFEc/wzMzMzMzM0sVRz/DMzMzMzMzSxZHP8MzMzMzMzNLF0c/wzMzMzMzM0sYRz/DMzMzMzMzSxlHP8MzMzMzMzNLGkc/wzMzMzMzM0sbRz/DMzMzMzMzSxxHP8MzMzMzMzNLHUc/wzMzMzMzM0seRz/DMzMzMzMzSx9HP8MzMzMzMzNLIEc/wzMzMzMzM0shRz/DMzMzMzMzSyJHP8MzMzMzMzNLI0c/wzMzMzMzM0skRz/DMzMzMzMzSyVHP8MzMzMzMzNLJkc/wzMzMzMzM0snRz/DMzMzMzMzSyhHP8MzMzMzMzNLKUc/wzMzMzMzM0sqRz/DMzMzMzMzSytHP8MzMzMzMzNLLEc/wzMzMzMzM0stRz/DMzMzMzMzSy5HP8MzMzMzMzNLL0c/wzMzMzMzM0swRz/DMzMzMzMzSzFHP8MzMzMzMzNLMkc/wzMzMzMzM0szRz/DMzMzMzMzSzRHP8MzMzMzMzNLNUc/wzMzMzMzM0s2Rz/DMzMzMzMzSzdHP8MzMzMzMzNLOEc/wzMzMzMzM0s5Rz/DMzMzMzMzSzpHP8MzMzMzMzN1jAdsb2diYXNllIwEbG9nc5SMBmNvbW1pdJROjA1sZWFybmluZ19yYXRllEc/Kjbi6xxDLYwGcHJlZml4lIwUZGlmZnVzaW9uL25hdmlnYXRpb26UjAtzYW1wbGVfZnJlcZRNiBOMC3VzZV9wYWRkaW5nlImMCmFkZF9leHRyYXOUaAJoBmgnhpRSlIwKbm9ybWFsaXplcpSMEExpbWl0c05vcm1hbGl6ZXKUjBFuX3N0ZXBzX3Blcl9lcG9jaJRN6AOMCHNhdmVwYXRolIw0bG9nc1xNb2JpbGVSb2JvdE5hdi12MFxkaWZmdXNpb24vbmF2aWdhdGlvbl9IMTI4X1Q1MJSMC25fcmVmZXJlbmNllEsIjARzZWVklE6MCHJlbmRlcmVylIwYdXRpbHMuTmF2aWdhdGlvblJlbmRlcmVylIwKZ2V0X2NvbW1pdJRoAmgGaDOGlFKUjA1uX3RyYWluX3N0ZXBzlE0wdYwGYnVja2V0lE6MDWV2YWxfZnN0cmluZ3OUaAJoBmg4hpRSlIwFbW9kZWyUjBNtb2RlbHMuVGVtcG9yYWxVbmV0lIwLcmVhZF9jb25maWeUaAJoBmg9hpRSlIwMc2V0X2xvYWRiYXNllGgCaAZoQIaUUpSMCmJhdGNoX3NpemWUS0CMCXNhdmVfZnJlcZRNiBOMCXNhdmVfZGlmZpRoAmgGaEWGlFKUjAduX3NhdmVzlEsKjAZsb2FkZXKUjB5kYXRhc2V0cy5OYXZpZ2F0aW9uR29hbERhdGFzZXSUjAllbWFfZGVjYXmURz/v1wo9cKPXjAhzZXRfc2VlZJRoAmgGaEyGlFKUjA9wcmVkaWN0X2Vwc2lsb26UiYwHaG9yaXpvbpRLgIwJZGltX211bHRzlEsBSwJLBIeUjAVta2RpcpRoAmgGaFOGlFKUjA1hY3Rpb25fd2VpZ2h0lEsKjBFuX2RpZmZ1c2lvbl9zdGVwc5RLMowHZGF0YXNldJSMEU1vYmlsZVJvYm90TmF2LXYwlIwPbWF4X3BhdGhfbGVuZ3RolE1IAXViaAiGlFKULg=="
+    },
+    "get_commit": {
+        "_string": "<bound method Parser.get_commit of Parser(prog='train.py', usage=None, description=None, formatter_class=<class 'argparse.HelpFormatter'>, conflict_handler='error', add_help=True)>",
+        "_type": "python_object (type = method)",
+        "_value": "gASV4wYAAAAAAACMCGJ1aWx0aW5zlIwHZ2V0YXR0cpSTlIwIX19tYWluX1+UjAZQYXJzZXKUk5QpgZR9lCiMEWdlbmVyYXRlX2V4cF9uYW1llGgCaAZoCIaUUpSMDnByZXByb2Nlc3NfZm5zlF2UjA1jbGlwX2Rlbm9pc2VklIiMGWdyYWRpZW50X2FjY3VtdWxhdGVfZXZlcnmUSwGMDXNhdmVfcGFyYWxsZWyUiYwDZGltlEtAjAlhdHRlbnRpb26UiIwIZXhwX25hbWWUjB1kaWZmdXNpb24vbmF2aWdhdGlvbl9IMTI4X1Q1MJSMCWxvc3NfdHlwZZSMAmwylIwJZGlmZnVzaW9ulIwYbW9kZWxzLkdhdXNzaWFuRGlmZnVzaW9ulIwNbG9zc19kaXNjb3VudJRHP++uFHrhR66MBmRldmljZZSMBGN1ZGGUjAZjb25maWeUjBFjb25maWcubmF2aWdhdGlvbpSMDGxvc3Nfd2VpZ2h0c5R9lChLAEdAGAAAAAAAAEsBR0AYAAAAAAAASwJHQAAAAAAAAABLA0dAAAAAAAAAAEsER0AAAAAAAAAASwVHQAAAAAAAAABLC0c/wzMzMzMzM0sMRz/DMzMzMzMzSw1HP8MzMzMzMzNLDkc/wzMzMzMzM0sPRz/DMzMzMzMzSxBHP8MzMzMzMzNLEUc/wzMzMzMzM0sSRz/DMzMzMzMzSxNHP8MzMzMzMzNLFEc/wzMzMzMzM0sVRz/DMzMzMzMzSxZHP8MzMzMzMzNLF0c/wzMzMzMzM0sYRz/DMzMzMzMzSxlHP8MzMzMzMzNLGkc/wzMzMzMzM0sbRz/DMzMzMzMzSxxHP8MzMzMzMzNLHUc/wzMzMzMzM0seRz/DMzMzMzMzSx9HP8MzMzMzMzNLIEc/wzMzMzMzM0shRz/DMzMzMzMzSyJHP8MzMzMzMzNLI0c/wzMzMzMzM0skRz/DMzMzMzMzSyVHP8MzMzMzMzNLJkc/wzMzMzMzM0snRz/DMzMzMzMzSyhHP8MzMzMzMzNLKUc/wzMzMzMzM0sqRz/DMzMzMzMzSytHP8MzMzMzMzNLLEc/wzMzMzMzM0stRz/DMzMzMzMzSy5HP8MzMzMzMzNLL0c/wzMzMzMzM0swRz/DMzMzMzMzSzFHP8MzMzMzMzNLMkc/wzMzMzMzM0szRz/DMzMzMzMzSzRHP8MzMzMzMzNLNUc/wzMzMzMzM0s2Rz/DMzMzMzMzSzdHP8MzMzMzMzNLOEc/wzMzMzMzM0s5Rz/DMzMzMzMzSzpHP8MzMzMzMzN1jAdsb2diYXNllIwEbG9nc5SMBmNvbW1pdJROjA1sZWFybmluZ19yYXRllEc/Kjbi6xxDLYwGcHJlZml4lIwUZGlmZnVzaW9uL25hdmlnYXRpb26UjAtzYW1wbGVfZnJlcZRNiBOMC3VzZV9wYWRkaW5nlImMCmFkZF9leHRyYXOUaAJoBmgnhpRSlIwKbm9ybWFsaXplcpSMEExpbWl0c05vcm1hbGl6ZXKUjBFuX3N0ZXBzX3Blcl9lcG9jaJRN6AOMCHNhdmVwYXRolIw0bG9nc1xNb2JpbGVSb2JvdE5hdi12MFxkaWZmdXNpb24vbmF2aWdhdGlvbl9IMTI4X1Q1MJSMC25fcmVmZXJlbmNllEsIjARzZWVklE6MCHJlbmRlcmVylIwYdXRpbHMuTmF2aWdhdGlvblJlbmRlcmVylIwKZ2V0X2NvbW1pdJRoAmgGaDOGlFKUjA1uX3RyYWluX3N0ZXBzlE0wdYwGYnVja2V0lE6MDWV2YWxfZnN0cmluZ3OUaAJoBmg4hpRSlIwFbW9kZWyUjBNtb2RlbHMuVGVtcG9yYWxVbmV0lIwLcmVhZF9jb25maWeUaAJoBmg9hpRSlIwMc2V0X2xvYWRiYXNllGgCaAZoQIaUUpSMCmJhdGNoX3NpemWUS0CMCXNhdmVfZnJlcZRNiBOMCXNhdmVfZGlmZpRoAmgGaEWGlFKUjAduX3NhdmVzlEsKjAZsb2FkZXKUjB5kYXRhc2V0cy5OYXZpZ2F0aW9uR29hbERhdGFzZXSUjAllbWFfZGVjYXmURz/v1wo9cKPXjAhzZXRfc2VlZJRoAmgGaEyGlFKUjA9wcmVkaWN0X2Vwc2lsb26UiYwHaG9yaXpvbpRLgIwJZGltX211bHRzlEsBSwJLBIeUjAVta2RpcpRoAmgGaFOGlFKUjA1hY3Rpb25fd2VpZ2h0lEsKjBFuX2RpZmZ1c2lvbl9zdGVwc5RLMowHZGF0YXNldJSMEU1vYmlsZVJvYm90TmF2LXYwlIwPbWF4X3BhdGhfbGVuZ3RolE1IAXViaDOGlFKULg=="
+    },
+    "gradient_accumulate_every": 1,
+    "horizon": 128,
+    "learning_rate": 0.0002,
+    "loader": "datasets.NavigationGoalDataset",
+    "logbase": "logs",
+    "loss_discount": 0.99,
+    "loss_type": "l2",
+    "loss_weights": {
+        "0": 6.0,
+        "1": 6.0,
+        "2": 2.0,
+        "3": 2.0,
+        "4": 2.0,
+        "5": 2.0,
+        "11": 0.15,
+        "12": 0.15,
+        "13": 0.15,
+        "14": 0.15,
+        "15": 0.15,
+        "16": 0.15,
+        "17": 0.15,
+        "18": 0.15,
+        "19": 0.15,
+        "20": 0.15,
+        "21": 0.15,
+        "22": 0.15,
+        "23": 0.15,
+        "24": 0.15,
+        "25": 0.15,
+        "26": 0.15,
+        "27": 0.15,
+        "28": 0.15,
+        "29": 0.15,
+        "30": 0.15,
+        "31": 0.15,
+        "32": 0.15,
+        "33": 0.15,
+        "34": 0.15,
+        "35": 0.15,
+        "36": 0.15,
+        "37": 0.15,
+        "38": 0.15,
+        "39": 0.15,
+        "40": 0.15,
+        "41": 0.15,
+        "42": 0.15,
+        "43": 0.15,
+        "44": 0.15,
+        "45": 0.15,
+        "46": 0.15,
+        "47": 0.15,
+        "48": 0.15,
+        "49": 0.15,
+        "50": 0.15,
+        "51": 0.15,
+        "52": 0.15,
+        "53": 0.15,
+        "54": 0.15,
+        "55": 0.15,
+        "56": 0.15,
+        "57": 0.15,
+        "58": 0.15
+    },
+    "max_path_length": 328,
+    "mkdir": {
+        "_string": "<bound method Parser.mkdir of Parser(prog='train.py', usage=None, description=None, formatter_class=<class 'argparse.HelpFormatter'>, conflict_handler='error', add_help=True)>",
+        "_type": "python_object (type = method)",
+        "_value": "gASV4wYAAAAAAACMCGJ1aWx0aW5zlIwHZ2V0YXR0cpSTlIwIX19tYWluX1+UjAZQYXJzZXKUk5QpgZR9lCiMEWdlbmVyYXRlX2V4cF9uYW1llGgCaAZoCIaUUpSMDnByZXByb2Nlc3NfZm5zlF2UjA1jbGlwX2Rlbm9pc2VklIiMGWdyYWRpZW50X2FjY3VtdWxhdGVfZXZlcnmUSwGMDXNhdmVfcGFyYWxsZWyUiYwDZGltlEtAjAlhdHRlbnRpb26UiIwIZXhwX25hbWWUjB1kaWZmdXNpb24vbmF2aWdhdGlvbl9IMTI4X1Q1MJSMCWxvc3NfdHlwZZSMAmwylIwJZGlmZnVzaW9ulIwYbW9kZWxzLkdhdXNzaWFuRGlmZnVzaW9ulIwNbG9zc19kaXNjb3VudJRHP++uFHrhR66MBmRldmljZZSMBGN1ZGGUjAZjb25maWeUjBFjb25maWcubmF2aWdhdGlvbpSMDGxvc3Nfd2VpZ2h0c5R9lChLAEdAGAAAAAAAAEsBR0AYAAAAAAAASwJHQAAAAAAAAABLA0dAAAAAAAAAAEsER0AAAAAAAAAASwVHQAAAAAAAAABLC0c/wzMzMzMzM0sMRz/DMzMzMzMzSw1HP8MzMzMzMzNLDkc/wzMzMzMzM0sPRz/DMzMzMzMzSxBHP8MzMzMzMzNLEUc/wzMzMzMzM0sSRz/DMzMzMzMzSxNHP8MzMzMzMzNLFEc/wzMzMzMzM0sVRz/DMzMzMzMzSxZHP8MzMzMzMzNLF0c/wzMzMzMzM0sYRz/DMzMzMzMzSxlHP8MzMzMzMzNLGkc/wzMzMzMzM0sbRz/DMzMzMzMzSxxHP8MzMzMzMzNLHUc/wzMzMzMzM0seRz/DMzMzMzMzSx9HP8MzMzMzMzNLIEc/wzMzMzMzM0shRz/DMzMzMzMzSyJHP8MzMzMzMzNLI0c/wzMzMzMzM0skRz/DMzMzMzMzSyVHP8MzMzMzMzNLJkc/wzMzMzMzM0snRz/DMzMzMzMzSyhHP8MzMzMzMzNLKUc/wzMzMzMzM0sqRz/DMzMzMzMzSytHP8MzMzMzMzNLLEc/wzMzMzMzM0stRz/DMzMzMzMzSy5HP8MzMzMzMzNLL0c/wzMzMzMzM0swRz/DMzMzMzMzSzFHP8MzMzMzMzNLMkc/wzMzMzMzM0szRz/DMzMzMzMzSzRHP8MzMzMzMzNLNUc/wzMzMzMzM0s2Rz/DMzMzMzMzSzdHP8MzMzMzMzNLOEc/wzMzMzMzM0s5Rz/DMzMzMzMzSzpHP8MzMzMzMzN1jAdsb2diYXNllIwEbG9nc5SMBmNvbW1pdJROjA1sZWFybmluZ19yYXRllEc/Kjbi6xxDLYwGcHJlZml4lIwUZGlmZnVzaW9uL25hdmlnYXRpb26UjAtzYW1wbGVfZnJlcZRNiBOMC3VzZV9wYWRkaW5nlImMCmFkZF9leHRyYXOUaAJoBmgnhpRSlIwKbm9ybWFsaXplcpSMEExpbWl0c05vcm1hbGl6ZXKUjBFuX3N0ZXBzX3Blcl9lcG9jaJRN6AOMCHNhdmVwYXRolIw0bG9nc1xNb2JpbGVSb2JvdE5hdi12MFxkaWZmdXNpb24vbmF2aWdhdGlvbl9IMTI4X1Q1MJSMC25fcmVmZXJlbmNllEsIjARzZWVklE6MCHJlbmRlcmVylIwYdXRpbHMuTmF2aWdhdGlvblJlbmRlcmVylIwKZ2V0X2NvbW1pdJRoAmgGaDOGlFKUjA1uX3RyYWluX3N0ZXBzlE0wdYwGYnVja2V0lE6MDWV2YWxfZnN0cmluZ3OUaAJoBmg4hpRSlIwFbW9kZWyUjBNtb2RlbHMuVGVtcG9yYWxVbmV0lIwLcmVhZF9jb25maWeUaAJoBmg9hpRSlIwMc2V0X2xvYWRiYXNllGgCaAZoQIaUUpSMCmJhdGNoX3NpemWUS0CMCXNhdmVfZnJlcZRNiBOMCXNhdmVfZGlmZpRoAmgGaEWGlFKUjAduX3NhdmVzlEsKjAZsb2FkZXKUjB5kYXRhc2V0cy5OYXZpZ2F0aW9uR29hbERhdGFzZXSUjAllbWFfZGVjYXmURz/v1wo9cKPXjAhzZXRfc2VlZJRoAmgGaEyGlFKUjA9wcmVkaWN0X2Vwc2lsb26UiYwHaG9yaXpvbpRLgIwJZGltX211bHRzlEsBSwJLBIeUjAVta2RpcpRoAmgGaFOGlFKUjA1hY3Rpb25fd2VpZ2h0lEsKjBFuX2RpZmZ1c2lvbl9zdGVwc5RLMowHZGF0YXNldJSMEU1vYmlsZVJvYm90TmF2LXYwlIwPbWF4X3BhdGhfbGVuZ3RolE1IAXViaFOGlFKULg=="
+    },
+    "model": "models.TemporalUnet",
+    "n_diffusion_steps": 50,
+    "n_reference": 8,
+    "n_saves": 10,
+    "n_steps_per_epoch": 1000,
+    "n_train_steps": 30000,
+    "normalizer": "LimitsNormalizer",
+    "predict_epsilon": false,
+    "prefix": "diffusion/navigation",
+    "preprocess_fns": [],
+    "read_config": {
+        "_string": "<bound method Parser.read_config of Parser(prog='train.py', usage=None, description=None, formatter_class=<class 'argparse.HelpFormatter'>, conflict_handler='error', add_help=True)>",
+        "_type": "python_object (type = method)",
+        "_value": "gASV4wYAAAAAAACMCGJ1aWx0aW5zlIwHZ2V0YXR0cpSTlIwIX19tYWluX1+UjAZQYXJzZXKUk5QpgZR9lCiMEWdlbmVyYXRlX2V4cF9uYW1llGgCaAZoCIaUUpSMDnByZXByb2Nlc3NfZm5zlF2UjA1jbGlwX2Rlbm9pc2VklIiMGWdyYWRpZW50X2FjY3VtdWxhdGVfZXZlcnmUSwGMDXNhdmVfcGFyYWxsZWyUiYwDZGltlEtAjAlhdHRlbnRpb26UiIwIZXhwX25hbWWUjB1kaWZmdXNpb24vbmF2aWdhdGlvbl9IMTI4X1Q1MJSMCWxvc3NfdHlwZZSMAmwylIwJZGlmZnVzaW9ulIwYbW9kZWxzLkdhdXNzaWFuRGlmZnVzaW9ulIwNbG9zc19kaXNjb3VudJRHP++uFHrhR66MBmRldmljZZSMBGN1ZGGUjAZjb25maWeUjBFjb25maWcubmF2aWdhdGlvbpSMDGxvc3Nfd2VpZ2h0c5R9lChLAEdAGAAAAAAAAEsBR0AYAAAAAAAASwJHQAAAAAAAAABLA0dAAAAAAAAAAEsER0AAAAAAAAAASwVHQAAAAAAAAABLC0c/wzMzMzMzM0sMRz/DMzMzMzMzSw1HP8MzMzMzMzNLDkc/wzMzMzMzM0sPRz/DMzMzMzMzSxBHP8MzMzMzMzNLEUc/wzMzMzMzM0sSRz/DMzMzMzMzSxNHP8MzMzMzMzNLFEc/wzMzMzMzM0sVRz/DMzMzMzMzSxZHP8MzMzMzMzNLF0c/wzMzMzMzM0sYRz/DMzMzMzMzSxlHP8MzMzMzMzNLGkc/wzMzMzMzM0sbRz/DMzMzMzMzSxxHP8MzMzMzMzNLHUc/wzMzMzMzM0seRz/DMzMzMzMzSx9HP8MzMzMzMzNLIEc/wzMzMzMzM0shRz/DMzMzMzMzSyJHP8MzMzMzMzNLI0c/wzMzMzMzM0skRz/DMzMzMzMzSyVHP8MzMzMzMzNLJkc/wzMzMzMzM0snRz/DMzMzMzMzSyhHP8MzMzMzMzNLKUc/wzMzMzMzM0sqRz/DMzMzMzMzSytHP8MzMzMzMzNLLEc/wzMzMzMzM0stRz/DMzMzMzMzSy5HP8MzMzMzMzNLL0c/wzMzMzMzM0swRz/DMzMzMzMzSzFHP8MzMzMzMzNLMkc/wzMzMzMzM0szRz/DMzMzMzMzSzRHP8MzMzMzMzNLNUc/wzMzMzMzM0s2Rz/DMzMzMzMzSzdHP8MzMzMzMzNLOEc/wzMzMzMzM0s5Rz/DMzMzMzMzSzpHP8MzMzMzMzN1jAdsb2diYXNllIwEbG9nc5SMBmNvbW1pdJROjA1sZWFybmluZ19yYXRllEc/Kjbi6xxDLYwGcHJlZml4lIwUZGlmZnVzaW9uL25hdmlnYXRpb26UjAtzYW1wbGVfZnJlcZRNiBOMC3VzZV9wYWRkaW5nlImMCmFkZF9leHRyYXOUaAJoBmgnhpRSlIwKbm9ybWFsaXplcpSMEExpbWl0c05vcm1hbGl6ZXKUjBFuX3N0ZXBzX3Blcl9lcG9jaJRN6AOMCHNhdmVwYXRolIw0bG9nc1xNb2JpbGVSb2JvdE5hdi12MFxkaWZmdXNpb24vbmF2aWdhdGlvbl9IMTI4X1Q1MJSMC25fcmVmZXJlbmNllEsIjARzZWVklE6MCHJlbmRlcmVylIwYdXRpbHMuTmF2aWdhdGlvblJlbmRlcmVylIwKZ2V0X2NvbW1pdJRoAmgGaDOGlFKUjA1uX3RyYWluX3N0ZXBzlE0wdYwGYnVja2V0lE6MDWV2YWxfZnN0cmluZ3OUaAJoBmg4hpRSlIwFbW9kZWyUjBNtb2RlbHMuVGVtcG9yYWxVbmV0lIwLcmVhZF9jb25maWeUaAJoBmg9hpRSlIwMc2V0X2xvYWRiYXNllGgCaAZoQIaUUpSMCmJhdGNoX3NpemWUS0CMCXNhdmVfZnJlcZRNiBOMCXNhdmVfZGlmZpRoAmgGaEWGlFKUjAduX3NhdmVzlEsKjAZsb2FkZXKUjB5kYXRhc2V0cy5OYXZpZ2F0aW9uR29hbERhdGFzZXSUjAllbWFfZGVjYXmURz/v1wo9cKPXjAhzZXRfc2VlZJRoAmgGaEyGlFKUjA9wcmVkaWN0X2Vwc2lsb26UiYwHaG9yaXpvbpRLgIwJZGltX211bHRzlEsBSwJLBIeUjAVta2RpcpRoAmgGaFOGlFKUjA1hY3Rpb25fd2VpZ2h0lEsKjBFuX2RpZmZ1c2lvbl9zdGVwc5RLMowHZGF0YXNldJSMEU1vYmlsZVJvYm90TmF2LXYwlIwPbWF4X3BhdGhfbGVuZ3RolE1IAXViaD2GlFKULg=="
+    },
+    "renderer": "utils.NavigationRenderer",
+    "reproducibility": {
+        "command_line": "python c:/Users/auwal/Downloads/diffusion_mobile_robot-main/diffusion_mobile_robot-main/scripts/train.py",
+        "time": "Mon Dec  7 11:23:39 2026"
+    },
+    "sample_freq": 5000,
+    "save_diff": {
+        "_string": "<bound method Parser.save_diff of Parser(prog='train.py', usage=None, description=None, formatter_class=<class 'argparse.HelpFormatter'>, conflict_handler='error', add_help=True)>",
+        "_type": "python_object (type = method)",
+        "_value": "gASV4wYAAAAAAACMCGJ1aWx0aW5zlIwHZ2V0YXR0cpSTlIwIX19tYWluX1+UjAZQYXJzZXKUk5QpgZR9lCiMEWdlbmVyYXRlX2V4cF9uYW1llGgCaAZoCIaUUpSMDnByZXByb2Nlc3NfZm5zlF2UjA1jbGlwX2Rlbm9pc2VklIiMGWdyYWRpZW50X2FjY3VtdWxhdGVfZXZlcnmUSwGMDXNhdmVfcGFyYWxsZWyUiYwDZGltlEtAjAlhdHRlbnRpb26UiIwIZXhwX25hbWWUjB1kaWZmdXNpb24vbmF2aWdhdGlvbl9IMTI4X1Q1MJSMCWxvc3NfdHlwZZSMAmwylIwJZGlmZnVzaW9ulIwYbW9kZWxzLkdhdXNzaWFuRGlmZnVzaW9ulIwNbG9zc19kaXNjb3VudJRHP++uFHrhR66MBmRldmljZZSMBGN1ZGGUjAZjb25maWeUjBFjb25maWcubmF2aWdhdGlvbpSMDGxvc3Nfd2VpZ2h0c5R9lChLAEdAGAAAAAAAAEsBR0AYAAAAAAAASwJHQAAAAAAAAABLA0dAAAAAAAAAAEsER0AAAAAAAAAASwVHQAAAAAAAAABLC0c/wzMzMzMzM0sMRz/DMzMzMzMzSw1HP8MzMzMzMzNLDkc/wzMzMzMzM0sPRz/DMzMzMzMzSxBHP8MzMzMzMzNLEUc/wzMzMzMzM0sSRz/DMzMzMzMzSxNHP8MzMzMzMzNLFEc/wzMzMzMzM0sVRz/DMzMzMzMzSxZHP8MzMzMzMzNLF0c/wzMzMzMzM0sYRz/DMzMzMzMzSxlHP8MzMzMzMzNLGkc/wzMzMzMzM0sbRz/DMzMzMzMzSxxHP8MzMzMzMzNLHUc/wzMzMzMzM0seRz/DMzMzMzMzSx9HP8MzMzMzMzNLIEc/wzMzMzMzM0shRz/DMzMzMzMzSyJHP8MzMzMzMzNLI0c/wzMzMzMzM0skRz/DMzMzMzMzSyVHP8MzMzMzMzNLJkc/wzMzMzMzM0snRz/DMzMzMzMzSyhHP8MzMzMzMzNLKUc/wzMzMzMzM0sqRz/DMzMzMzMzSytHP8MzMzMzMzNLLEc/wzMzMzMzM0stRz/DMzMzMzMzSy5HP8MzMzMzMzNLL0c/wzMzMzMzM0swRz/DMzMzMzMzSzFHP8MzMzMzMzNLMkc/wzMzMzMzM0szRz/DMzMzMzMzSzRHP8MzMzMzMzNLNUc/wzMzMzMzM0s2Rz/DMzMzMzMzSzdHP8MzMzMzMzNLOEc/wzMzMzMzM0s5Rz/DMzMzMzMzSzpHP8MzMzMzMzN1jAdsb2diYXNllIwEbG9nc5SMBmNvbW1pdJROjA1sZWFybmluZ19yYXRllEc/Kjbi6xxDLYwGcHJlZml4lIwUZGlmZnVzaW9uL25hdmlnYXRpb26UjAtzYW1wbGVfZnJlcZRNiBOMC3VzZV9wYWRkaW5nlImMCmFkZF9leHRyYXOUaAJoBmgnhpRSlIwKbm9ybWFsaXplcpSMEExpbWl0c05vcm1hbGl6ZXKUjBFuX3N0ZXBzX3Blcl9lcG9jaJRN6AOMCHNhdmVwYXRolIw0bG9nc1xNb2JpbGVSb2JvdE5hdi12MFxkaWZmdXNpb24vbmF2aWdhdGlvbl9IMTI4X1Q1MJSMC25fcmVmZXJlbmNllEsIjARzZWVklE6MCHJlbmRlcmVylIwYdXRpbHMuTmF2aWdhdGlvblJlbmRlcmVylIwKZ2V0X2NvbW1pdJRoAmgGaDOGlFKUjA1uX3RyYWluX3N0ZXBzlE0wdYwGYnVja2V0lE6MDWV2YWxfZnN0cmluZ3OUaAJoBmg4hpRSlIwFbW9kZWyUjBNtb2RlbHMuVGVtcG9yYWxVbmV0lIwLcmVhZF9jb25maWeUaAJoBmg9hpRSlIwMc2V0X2xvYWRiYXNllGgCaAZoQIaUUpSMCmJhdGNoX3NpemWUS0CMCXNhdmVfZnJlcZRNiBOMCXNhdmVfZGlmZpRoAmgGaEWGlFKUjAduX3NhdmVzlEsKjAZsb2FkZXKUjB5kYXRhc2V0cy5OYXZpZ2F0aW9uR29hbERhdGFzZXSUjAllbWFfZGVjYXmURz/v1wo9cKPXjAhzZXRfc2VlZJRoAmgGaEyGlFKUjA9wcmVkaWN0X2Vwc2lsb26UiYwHaG9yaXpvbpRLgIwJZGltX211bHRzlEsBSwJLBIeUjAVta2RpcpRoAmgGaFOGlFKUjA1hY3Rpb25fd2VpZ2h0lEsKjBFuX2RpZmZ1c2lvbl9zdGVwc5RLMowHZGF0YXNldJSMEU1vYmlsZVJvYm90TmF2LXYwlIwPbWF4X3BhdGhfbGVuZ3RolE1IAXViaEWGlFKULg=="
+    },
+    "save_freq": 5000,
+    "save_parallel": false,
+    "savepath": "logs\\MobileRobotNav-v0\\diffusion/navigation_H128_T50",
+    "seed": null,
+    "set_loadbase": {
+        "_string": "<bound method Parser.set_loadbase of Parser(prog='train.py', usage=None, description=None, formatter_class=<class 'argparse.HelpFormatter'>, conflict_handler='error', add_help=True)>",
+        "_type": "python_object (type = method)",
+        "_value": "gASV4wYAAAAAAACMCGJ1aWx0aW5zlIwHZ2V0YXR0cpSTlIwIX19tYWluX1+UjAZQYXJzZXKUk5QpgZR9lCiMEWdlbmVyYXRlX2V4cF9uYW1llGgCaAZoCIaUUpSMDnByZXByb2Nlc3NfZm5zlF2UjA1jbGlwX2Rlbm9pc2VklIiMGWdyYWRpZW50X2FjY3VtdWxhdGVfZXZlcnmUSwGMDXNhdmVfcGFyYWxsZWyUiYwDZGltlEtAjAlhdHRlbnRpb26UiIwIZXhwX25hbWWUjB1kaWZmdXNpb24vbmF2aWdhdGlvbl9IMTI4X1Q1MJSMCWxvc3NfdHlwZZSMAmwylIwJZGlmZnVzaW9ulIwYbW9kZWxzLkdhdXNzaWFuRGlmZnVzaW9ulIwNbG9zc19kaXNjb3VudJRHP++uFHrhR66MBmRldmljZZSMBGN1ZGGUjAZjb25maWeUjBFjb25maWcubmF2aWdhdGlvbpSMDGxvc3Nfd2VpZ2h0c5R9lChLAEdAGAAAAAAAAEsBR0AYAAAAAAAASwJHQAAAAAAAAABLA0dAAAAAAAAAAEsER0AAAAAAAAAASwVHQAAAAAAAAABLC0c/wzMzMzMzM0sMRz/DMzMzMzMzSw1HP8MzMzMzMzNLDkc/wzMzMzMzM0sPRz/DMzMzMzMzSxBHP8MzMzMzMzNLEUc/wzMzMzMzM0sSRz/DMzMzMzMzSxNHP8MzMzMzMzNLFEc/wzMzMzMzM0sVRz/DMzMzMzMzSxZHP8MzMzMzMzNLF0c/wzMzMzMzM0sYRz/DMzMzMzMzSxlHP8MzMzMzMzNLGkc/wzMzMzMzM0sbRz/DMzMzMzMzSxxHP8MzMzMzMzNLHUc/wzMzMzMzM0seRz/DMzMzMzMzSx9HP8MzMzMzMzNLIEc/wzMzMzMzM0shRz/DMzMzMzMzSyJHP8MzMzMzMzNLI0c/wzMzMzMzM0skRz/DMzMzMzMzSyVHP8MzMzMzMzNLJkc/wzMzMzMzM0snRz/DMzMzMzMzSyhHP8MzMzMzMzNLKUc/wzMzMzMzM0sqRz/DMzMzMzMzSytHP8MzMzMzMzNLLEc/wzMzMzMzM0stRz/DMzMzMzMzSy5HP8MzMzMzMzNLL0c/wzMzMzMzM0swRz/DMzMzMzMzSzFHP8MzMzMzMzNLMkc/wzMzMzMzM0szRz/DMzMzMzMzSzRHP8MzMzMzMzNLNUc/wzMzMzMzM0s2Rz/DMzMzMzMzSzdHP8MzMzMzMzNLOEc/wzMzMzMzM0s5Rz/DMzMzMzMzSzpHP8MzMzMzMzN1jAdsb2diYXNllIwEbG9nc5SMBmNvbW1pdJROjA1sZWFybmluZ19yYXRllEc/Kjbi6xxDLYwGcHJlZml4lIwUZGlmZnVzaW9uL25hdmlnYXRpb26UjAtzYW1wbGVfZnJlcZRNiBOMC3VzZV9wYWRkaW5nlImMCmFkZF9leHRyYXOUaAJoBmgnhpRSlIwKbm9ybWFsaXplcpSMEExpbWl0c05vcm1hbGl6ZXKUjBFuX3N0ZXBzX3Blcl9lcG9jaJRN6AOMCHNhdmVwYXRolIw0bG9nc1xNb2JpbGVSb2JvdE5hdi12MFxkaWZmdXNpb24vbmF2aWdhdGlvbl9IMTI4X1Q1MJSMC25fcmVmZXJlbmNllEsIjARzZWVklE6MCHJlbmRlcmVylIwYdXRpbHMuTmF2aWdhdGlvblJlbmRlcmVylIwKZ2V0X2NvbW1pdJRoAmgGaDOGlFKUjA1uX3RyYWluX3N0ZXBzlE0wdYwGYnVja2V0lE6MDWV2YWxfZnN0cmluZ3OUaAJoBmg4hpRSlIwFbW9kZWyUjBNtb2RlbHMuVGVtcG9yYWxVbmV0lIwLcmVhZF9jb25maWeUaAJoBmg9hpRSlIwMc2V0X2xvYWRiYXNllGgCaAZoQIaUUpSMCmJhdGNoX3NpemWUS0CMCXNhdmVfZnJlcZRNiBOMCXNhdmVfZGlmZpRoAmgGaEWGlFKUjAduX3NhdmVzlEsKjAZsb2FkZXKUjB5kYXRhc2V0cy5OYXZpZ2F0aW9uR29hbERhdGFzZXSUjAllbWFfZGVjYXmURz/v1wo9cKPXjAhzZXRfc2VlZJRoAmgGaEyGlFKUjA9wcmVkaWN0X2Vwc2lsb26UiYwHaG9yaXpvbpRLgIwJZGltX211bHRzlEsBSwJLBIeUjAVta2RpcpRoAmgGaFOGlFKUjA1hY3Rpb25fd2VpZ2h0lEsKjBFuX2RpZmZ1c2lvbl9zdGVwc5RLMowHZGF0YXNldJSMEU1vYmlsZVJvYm90TmF2LXYwlIwPbWF4X3BhdGhfbGVuZ3RolE1IAXViaECGlFKULg=="
+    },
+    "set_seed": {
+        "_string": "<bound method Parser.set_seed of Parser(prog='train.py', usage=None, description=None, formatter_class=<class 'argparse.HelpFormatter'>, conflict_handler='error', add_help=True)>",
+        "_type": "python_object (type = method)",
+        "_value": "gASV4wYAAAAAAACMCGJ1aWx0aW5zlIwHZ2V0YXR0cpSTlIwIX19tYWluX1+UjAZQYXJzZXKUk5QpgZR9lCiMEWdlbmVyYXRlX2V4cF9uYW1llGgCaAZoCIaUUpSMDnByZXByb2Nlc3NfZm5zlF2UjA1jbGlwX2Rlbm9pc2VklIiMGWdyYWRpZW50X2FjY3VtdWxhdGVfZXZlcnmUSwGMDXNhdmVfcGFyYWxsZWyUiYwDZGltlEtAjAlhdHRlbnRpb26UiIwIZXhwX25hbWWUjB1kaWZmdXNpb24vbmF2aWdhdGlvbl9IMTI4X1Q1MJSMCWxvc3NfdHlwZZSMAmwylIwJZGlmZnVzaW9ulIwYbW9kZWxzLkdhdXNzaWFuRGlmZnVzaW9ulIwNbG9zc19kaXNjb3VudJRHP++uFHrhR66MBmRldmljZZSMBGN1ZGGUjAZjb25maWeUjBFjb25maWcubmF2aWdhdGlvbpSMDGxvc3Nfd2VpZ2h0c5R9lChLAEdAGAAAAAAAAEsBR0AYAAAAAAAASwJHQAAAAAAAAABLA0dAAAAAAAAAAEsER0AAAAAAAAAASwVHQAAAAAAAAABLC0c/wzMzMzMzM0sMRz/DMzMzMzMzSw1HP8MzMzMzMzNLDkc/wzMzMzMzM0sPRz/DMzMzMzMzSxBHP8MzMzMzMzNLEUc/wzMzMzMzM0sSRz/DMzMzMzMzSxNHP8MzMzMzMzNLFEc/wzMzMzMzM0sVRz/DMzMzMzMzSxZHP8MzMzMzMzNLF0c/wzMzMzMzM0sYRz/DMzMzMzMzSxlHP8MzMzMzMzNLGkc/wzMzMzMzM0sbRz/DMzMzMzMzSxxHP8MzMzMzMzNLHUc/wzMzMzMzM0seRz/DMzMzMzMzSx9HP8MzMzMzMzNLIEc/wzMzMzMzM0shRz/DMzMzMzMzSyJHP8MzMzMzMzNLI0c/wzMzMzMzM0skRz/DMzMzMzMzSyVHP8MzMzMzMzNLJkc/wzMzMzMzM0snRz/DMzMzMzMzSyhHP8MzMzMzMzNLKUc/wzMzMzMzM0sqRz/DMzMzMzMzSytHP8MzMzMzMzNLLEc/wzMzMzMzM0stRz/DMzMzMzMzSy5HP8MzMzMzMzNLL0c/wzMzMzMzM0swRz/DMzMzMzMzSzFHP8MzMzMzMzNLMkc/wzMzMzMzM0szRz/DMzMzMzMzSzRHP8MzMzMzMzNLNUc/wzMzMzMzM0s2Rz/DMzMzMzMzSzdHP8MzMzMzMzNLOEc/wzMzMzMzM0s5Rz/DMzMzMzMzSzpHP8MzMzMzMzN1jAdsb2diYXNllIwEbG9nc5SMBmNvbW1pdJROjA1sZWFybmluZ19yYXRllEc/Kjbi6xxDLYwGcHJlZml4lIwUZGlmZnVzaW9uL25hdmlnYXRpb26UjAtzYW1wbGVfZnJlcZRNiBOMC3VzZV9wYWRkaW5nlImMCmFkZF9leHRyYXOUaAJoBmgnhpRSlIwKbm9ybWFsaXplcpSMEExpbWl0c05vcm1hbGl6ZXKUjBFuX3N0ZXBzX3Blcl9lcG9jaJRN6AOMCHNhdmVwYXRolIw0bG9nc1xNb2JpbGVSb2JvdE5hdi12MFxkaWZmdXNpb24vbmF2aWdhdGlvbl9IMTI4X1Q1MJSMC25fcmVmZXJlbmNllEsIjARzZWVklE6MCHJlbmRlcmVylIwYdXRpbHMuTmF2aWdhdGlvblJlbmRlcmVylIwKZ2V0X2NvbW1pdJRoAmgGaDOGlFKUjA1uX3RyYWluX3N0ZXBzlE0wdYwGYnVja2V0lE6MDWV2YWxfZnN0cmluZ3OUaAJoBmg4hpRSlIwFbW9kZWyUjBNtb2RlbHMuVGVtcG9yYWxVbmV0lIwLcmVhZF9jb25maWeUaAJoBmg9hpRSlIwMc2V0X2xvYWRiYXNllGgCaAZoQIaUUpSMCmJhdGNoX3NpemWUS0CMCXNhdmVfZnJlcZRNiBOMCXNhdmVfZGlmZpRoAmgGaEWGlFKUjAduX3NhdmVzlEsKjAZsb2FkZXKUjB5kYXRhc2V0cy5OYXZpZ2F0aW9uR29hbERhdGFzZXSUjAllbWFfZGVjYXmURz/v1wo9cKPXjAhzZXRfc2VlZJRoAmgGaEyGlFKUjA9wcmVkaWN0X2Vwc2lsb26UiYwHaG9yaXpvbpRLgIwJZGltX211bHRzlEsBSwJLBIeUjAVta2RpcpRoAmgGaFOGlFKUjA1hY3Rpb25fd2VpZ2h0lEsKjBFuX2RpZmZ1c2lvbl9zdGVwc5RLMowHZGF0YXNldJSMEU1vYmlsZVJvYm90TmF2LXYwlIwPbWF4X3BhdGhfbGVuZ3RolE1IAXViaEyGlFKULg=="
+    },
+    "use_padding": false
+}

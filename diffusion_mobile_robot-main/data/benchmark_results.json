@@ -1,0 +1,52 @@
+{
+  "hardware": {
+    "device": "cuda",
+    "gpu_name": "NVIDIA GeForce GTX 1650",
+    "onnx_providers": [
+      "AzureExecutionProvider",
+      "CPUExecutionProvider"
+    ],
+    "onnx_model_path": "data/temporal_unet.onnx",
+    "onnx_model_size_mb": 17.36
+  },
+  "checkpoint_logdir": "logs/MobileRobotNav-v0/diffusion/navigation_H128_T50",
+  "inference_latency_ms": {
+    "pytorch_ddpm_50_steps": 15995.69,
+    "pytorch_ddim_10_steps": 640.16,
+    "pytorch_ddim_5_steps": 315.32,
+    "pytorch_warm_start_4_steps": 264.79,
+    "onnx_cpu_single_pass": 16.67,
+    "onnx_cpu_ddim_10_steps_est": 166.69,
+    "onnx_cpu_ddim_5_steps_est": 83.35,
+    "onnx_cpu_warm_start_4_steps_est": 66.68
+  },
+  "speedup_vs_baseline": {
+    "pytorch_ddpm_50_steps": 1.0,
+    "pytorch_ddim_10_steps": 24.99,
+    "pytorch_ddim_5_steps": 50.73,
+    "pytorch_warm_start_4_steps": 60.41,
+    "onnx_cpu_ddim_10_steps_est": 95.96,
+    "onnx_cpu_ddim_5_steps_est": 191.92,
+    "onnx_cpu_warm_start_4_steps_est": 239.9
+  },
+  "closed_loop_mujoco_eval": {
+    "ddpm_50_steps_10ep": {
+      "success_rate": 0.9,
+      "collision_rate": 0.1,
+      "mean_steps": 81.6,
+      "mean_final_dist_m": 0.55
+    },
+    "ddim_10_steps_5ep": {
+      "success_rate": 1.0,
+      "collision_rate": 0.0,
+      "mean_steps": 83.2,
+      "mean_final_dist_m": 0.44
+    },
+    "warm_start_4_steps_5ep": {
+      "success_rate": 0.2,
+      "collision_rate": 0.8,
+      "mean_steps": 150.2,
+      "mean_final_dist_m": 2.04
+    }
+  }
+}
