@@ -51,4 +51,21 @@ ros2 launch diffuser_nav diffuser_nav.launch.py \
   control_mode:=actions
 ```
 
-Use RViz2's **2D Goal Pose** tool (`/goal_pose`) to set goals. RViz2 displays the 128-step predicted trajectory (`/diffuser/planned_path`), the driven path (`/diffuser/executed_path`), and the 48-beam LiDAR + goal markers (`/diffuser/markers`).
+## 3. Wheeltec All-in-One Launch Files
+
+### Deploy Diffuser Policy (Chassis + LiDAR + `slam_toolbox` + Policy + RViz2)
+- **Physics-informed scoring** *(default)*:
+  ```bash
+  ros2 launch diffuser_nav wheeltec_diffuser.launch.py ddim_steps:=5 scoring_mode:=physics
+  ```
+- **Original scoring** *(baseline comparison)*:
+  ```bash
+  ros2 launch diffuser_nav wheeltec_diffuser.launch.py ddim_steps:=5 scoring_mode:=original
+  ```
+- Optional flags: `max_linear_vel:=0.15 max_angular_vel:=0.4 use_slam:=false use_camera:=true use_rviz:=false`
+
+### Collect Real-World Dataset with Nav2 (Chassis + LiDAR + `slam_toolbox` + Nav2 + Collector + RViz2)
+```bash
+ros2 launch diffuser_nav wheeltec_collect_nav2.launch.py
+```
+Send goals with **2D Goal Pose** in RViz2; Nav2 drives the robot and successful episodes (`dist <= 0.45 m`) are appended to `data/mobile_robot_dataset.npz`.

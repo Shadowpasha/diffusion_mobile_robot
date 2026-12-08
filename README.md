@@ -91,7 +91,24 @@ source install/setup.bash
    ```bash
    ros2 launch diffuser_nav diffuser_nav.launch.py mode:=collect dataset_path:=/path/to/diffuser-main/data/mobile_robot_dataset.npz
    ```
-3. **Deploy the Diffuser policy with RViz2 visualization**:
+3. **Deploy the Diffuser policy on Wheeltec (all-in-one: chassis, LiDAR, `slam_toolbox`, policy, RViz2)**:
+   - **Physics-informed scoring** *(default)*:
+     ```bash
+     ros2 launch diffuser_nav wheeltec_diffuser.launch.py ddim_steps:=5 scoring_mode:=physics
+     ```
+   - **Original scoring** *(baseline comparison)*:
+     ```bash
+     ros2 launch diffuser_nav wheeltec_diffuser.launch.py ddim_steps:=5 scoring_mode:=original
+     ```
+   - Optional overrides: `max_linear_vel:=0.15 max_angular_vel:=0.4 use_slam:=false use_rviz:=false`
+
+4. **Collect real-world Nav2 episodes into `data/mobile_robot_dataset.npz` (all-in-one: chassis, LiDAR, `slam_toolbox`, Nav2, collector, RViz2)**:
    ```bash
-   ros2 launch diffuser_nav diffuser_nav.launch.py mode:=infer repo_root:=/path/to/diffuser-main backend:=onnx ddim_steps:=10
+   ros2 launch diffuser_nav wheeltec_collect_nav2.launch.py
+   ```
+   Use **2D Goal Pose** in RViz2; only successful episodes (`dist <= 0.45 m`) are appended to `data/mobile_robot_dataset.npz`.
+
+5. **Standalone policy / collector launch** *(if bringing up robot & SLAM separately)*:
+   ```bash
+   ros2 launch diffuser_nav diffuser_nav.launch.py mode:=infer backend:=onnx ddim_steps:=5 scoring_mode:=physics
    ```
