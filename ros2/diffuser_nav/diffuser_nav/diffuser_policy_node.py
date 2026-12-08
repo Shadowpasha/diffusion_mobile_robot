@@ -550,7 +550,7 @@ class DiffuserPolicyNode(Node):
                 ps.header = plan_msg.header
                 ps.pose.position.x = float(pt[0])
                 ps.pose.position.y = float(pt[1])
-                ps.pose.position.z = 0.05
+                ps.pose.position.z = 0.12
                 ps.pose.orientation.w = 1.0
                 plan_msg.poses.append(ps)
             self.planned_path_pub.publish(plan_msg)
@@ -563,7 +563,7 @@ class DiffuserPolicyNode(Node):
             ps.header = exec_msg.header
             ps.pose.position.x = float(ex)
             ps.pose.position.y = float(ey)
-            ps.pose.position.z = 0.03
+            ps.pose.position.z = 0.08
             ps.pose.orientation.w = 1.0
             exec_msg.poses.append(ps)
         self.executed_path_pub.publish(exec_msg)
@@ -590,15 +590,15 @@ class DiffuserPolicyNode(Node):
         rays.id = 1
         rays.type = Marker.LINE_LIST
         rays.action = Marker.ADD
-        rays.scale.x = 0.015
+        rays.scale.x = 0.008
         rays.color.r = 0.1
         rays.color.g = 0.85
         rays.color.b = 1.0
-        rays.color.a = 0.55
+        rays.color.a = 0.22
         angles = theta + np.linspace(0.0, 2.0 * np.pi, self.n_lidar_beams, endpoint=False)
         for d, ang in zip(lidar_48, angles):
-            rays.points.append(Point(x=float(x), y=float(y), z=0.20))
-            rays.points.append(Point(x=float(x + d * math.cos(ang)), y=float(y + d * math.sin(ang)), z=0.20))
+            rays.points.append(Point(x=float(x), y=float(y), z=0.04))
+            rays.points.append(Point(x=float(x + d * math.cos(ang)), y=float(y + d * math.sin(ang)), z=0.04))
         markers.markers.append(rays)
         self.marker_pub.publish(markers)
 

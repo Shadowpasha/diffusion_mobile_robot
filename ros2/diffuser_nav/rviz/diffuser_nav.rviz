@@ -17,8 +17,15 @@ Visualization Manager:
       Plane Cell Count: 16
       Cell Size: 0.5
     - Class: rviz_default_plugins/TF
-      Enabled: true
+      Enabled: false
       Name: TF
+    - Class: rviz_default_plugins/RobotModel
+      Description Source: Topic
+      Description Topic:
+        Value: /robot_description
+      Enabled: true
+      Name: RobotModel
+      Visual Enabled: true
     - Class: rviz_default_plugins/Map
       Enabled: true
       Name: Map
@@ -32,26 +39,32 @@ Visualization Manager:
       Topic:
         Value: /scan
     - Class: rviz_default_plugins/Path
+      Alpha: 0.95
+      Buffer Length: 1
       Color: 0; 255; 128
       Enabled: true
-      Line Style: Lines
-      Line Width: 0.04
+      Line Style: Billboards
+      Line Width: 0.06
       Name: Diffuser Planned Path
       Topic:
         Value: /diffuser/planned_path
     - Class: rviz_default_plugins/Path
+      Alpha: 0.9
+      Buffer Length: 1
       Color: 170; 85; 255
       Enabled: true
-      Line Style: Lines
-      Line Width: 0.03
+      Line Style: Billboards
+      Line Width: 0.04
       Name: Diffuser Executed Path
       Topic:
         Value: /diffuser/executed_path
     - Class: rviz_default_plugins/Path
+      Alpha: 0.9
+      Buffer Length: 1
       Color: 255; 170; 0
       Enabled: true
-      Line Style: Lines
-      Line Width: 0.03
+      Line Style: Billboards
+      Line Width: 0.04
       Name: Nav2 Recorded Path
       Topic:
         Value: /diffuser/recorded_path
