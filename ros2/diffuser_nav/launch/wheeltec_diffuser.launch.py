@@ -37,7 +37,7 @@ def generate_launch_description():
         description='Number of DDIM denoising steps'
     )
     control_mode_arg = DeclareLaunchArgument(
-        'control_mode', default_value='actions',
+        'control_mode', default_value='waypoints',
         description='actions or waypoints'
     )
     scoring_mode_arg = DeclareLaunchArgument(
@@ -49,7 +49,7 @@ def generate_launch_description():
         description='Maximum linear velocity (m/s)'
     )
     max_angular_vel_arg = DeclareLaunchArgument(
-        'max_angular_vel', default_value='0.4',
+        'max_angular_vel', default_value='0.7',
         description='Maximum angular velocity (rad/s)'
     )
 
