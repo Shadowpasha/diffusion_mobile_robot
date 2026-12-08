@@ -27,7 +27,7 @@ class _ONNXDiffuserRunner:
         import onnxruntime as ort
 
         providers = ort.get_available_providers()
-        preferred = [p for p in ['TensorrtExecutionProvider', 'CUDAExecutionProvider', 'CPUExecutionProvider'] if p in providers]
+        preferred = [p for p in ['CUDAExecutionProvider', 'CPUExecutionProvider'] if p in providers]
         self.sess = ort.InferenceSession(onnx_path, providers=preferred or ['CPUExecutionProvider'])
         self.obs_mins = np.asarray(obs_mins, dtype=np.float32)
         self.obs_maxs = np.asarray(obs_maxs, dtype=np.float32)
