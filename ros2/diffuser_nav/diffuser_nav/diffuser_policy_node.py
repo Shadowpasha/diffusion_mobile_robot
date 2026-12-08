@@ -7,7 +7,7 @@ import numpy as np
 import rclpy
 from rclpy.node import Node
 from geometry_msgs.msg import PoseStamped, Twist, Point
-from nav_msgs.msg import Odometry, Path
+from nav_msgs.msg import Odometry, Path, OccupancyGrid
 from sensor_msgs.msg import LaserScan
 from visualization_msgs.msg import Marker, MarkerArray
 from tf2_ros import Buffer, TransformListener, TransformException
@@ -115,6 +115,7 @@ class DiffuserPolicyNode(Node):
         self.declare_parameter('goal_topic', '/goal_pose')
         self.declare_parameter('odom_topic', '/odom_combined')
         self.declare_parameter('scan_topic', '/scan')
+        self.declare_parameter('map_topic', '/map')
         self.declare_parameter('cmd_vel_topic', '/cmd_vel')
         self.declare_parameter('control_hz', 10.0)
         self.declare_parameter('plan_stride', 6)
@@ -164,6 +165,7 @@ class DiffuserPolicyNode(Node):
 
         self.latest_odom = None
         self.latest_scan = None
+        self.latest_map = None
         self.active_goal = None
         if bool(self.get_parameter('auto_start_goal').value):
             self.active_goal = np.array([
@@ -180,6 +182,7 @@ class DiffuserPolicyNode(Node):
         self.create_subscription(PoseStamped, self.get_parameter('goal_topic').value, self._goal_cb, 10)
         self.create_subscription(Odometry, self.get_parameter('odom_topic').value, self._odom_cb, 20)
         self.create_subscription(LaserScan, self.get_parameter('scan_topic').value, self._scan_cb, 10)
+        self.create_subscription(OccupancyGrid, self.get_parameter('map_topic').value, self._map_cb, 1)
 
         self.cmd_pub = self.create_publisher(Twist, self.get_parameter('cmd_vel_topic').value, 10)
         self.planned_path_pub = self.create_publisher(Path, '/diffuser/planned_path', 10)
@@ -249,6 +252,20 @@ class DiffuserPolicyNode(Node):
     def _scan_cb(self, msg: LaserScan):
         self.latest_scan = msg
 
+    def _map_cb(self, msg: OccupancyGrid):
+        w, h = msg.info.width, msg.info.height
+        if w == 0 or h == 0:
+            return
+        grid = np.asarray(msg.data, dtype=np.int8).reshape((h, w))
+        self.latest_map = (
+            grid,
+            float(msg.info.resolution),
+            float(msg.info.origin.position.x),
+            float(msg.info.origin.position.y),
+            w,
+            h,
+        )
+
     def _get_robot_pose(self):
         try:
             tf = self.tf_buffer.lookup_transform(
@@ -266,6 +283,38 @@ class DiffuserPolicyNode(Node):
             q = self.latest_odom.pose.pose.orientation
             return float(p.x), float(p.y), yaw_from_quaternion(q)
 
+    def _get_dense_scan_hits(self, x, y, theta):
+        """Return obstacle hit points (N, 2) in global_frame from raw /scan."""
+        scan = self.latest_scan
+        if scan is None or len(scan.ranges) == 0:
+            return None
+        raw = np.asarray(scan.ranges, dtype=np.float32)
+        stride = max(1, len(raw) // 240)
+        raw_sub = raw[::stride]
+        angles = theta + float(scan.angle_min) + np.arange(0, len(raw), stride, dtype=np.float32) * float(scan.angle_increment)
+        r_min = max(0.05, float(scan.range_min))
+        r_max = min(float(self.lidar_max_range), float(scan.range_max)) if scan.range_max > 0 else float(self.lidar_max_range)
+        valid = np.isfinite(raw_sub) & (raw_sub >= r_min) & (raw_sub < (r_max - 0.10))
+        if not np.any(valid):
+            return None
+        return np.stack([
+            x + raw_sub[valid] * np.cos(angles[valid]),
+            y + raw_sub[valid] * np.sin(angles[valid]),
+        ], axis=-1).astype(np.float32)
+
+    def _map_collision_cost(self, swept_pos):
+        """Penalize trajectory points falling inside occupied cells of /map."""
+        if self.latest_map is None or len(swept_pos) == 0:
+            return 0.0
+        grid, res, ox, oy, w, h = self.latest_map
+        ix = np.floor((swept_pos[:, 0] - ox) / res).astype(np.int32)
+        iy = np.floor((swept_pos[:, 1] - oy) / res).astype(np.int32)
+        in_bounds = (ix >= 0) & (ix < w) & (iy >= 0) & (iy < h)
+        if not np.any(in_bounds):
+            return 0.0
+        n_occ = int(np.sum(grid[iy[in_bounds], ix[in_bounds]] >= 50))
+        return 500.0 * float(n_occ) if n_occ > 0 else 0.0
+
     def _score_candidate(self, pts, obs, acts=None):
         if self.scoring_mode == 'original':
             return self._score_candidate_original(pts, obs)
@@ -275,20 +324,15 @@ class DiffuserPolicyNode(Node):
         pts = np.asarray(pts, dtype=np.float32)[:, :2]
         x, y = float(obs[0]), float(obs[1])
         theta = math.atan2(float(obs[3]), float(obs[2]))
-        lidar = obs[11:]
-        angles = theta + np.linspace(0.0, 2.0 * np.pi, len(lidar), endpoint=False)
-        valid = lidar < (self.lidar_max_range - 0.15)
         cost = 0.0
-        near_pts = pts[:min(48, len(pts))]
-        if np.any(valid):
-            hits = np.stack([
-                x + lidar[valid] * np.cos(angles[valid]),
-                y + lidar[valid] * np.sin(angles[valid]),
-            ], axis=-1)
-            dists = np.linalg.norm(near_pts[:, None, :] - hits[None, :, :], axis=-1)
-            viol = np.maximum(0.72 - np.min(dists, axis=1), 0.0)
-            cost += 120.0 * float(np.sum(viol ** 2)) + 20.0 * float(np.max(viol))
-        diffs = np.diff(near_pts, axis=0)
+        swept_pos = np.concatenate([pts, 0.5 * (pts[:-1] + pts[1:])], axis=0) if len(pts) > 1 else pts
+        hits = self._get_dense_scan_hits(x, y, theta)
+        if hits is not None:
+            dists = np.linalg.norm(swept_pos[:, None, :] - hits[None, :, :], axis=-1)
+            viol = np.maximum(0.55 - np.min(dists, axis=1), 0.0)
+            cost += 200.0 * float(np.sum(viol ** 2)) + 50.0 * float(np.max(viol))
+        cost += self._map_collision_cost(swept_pos)
+        diffs = np.diff(pts[:min(48, len(pts))], axis=0)
         cost += 2.0 * float(np.sum(diffs ** 2))
         return cost
 
@@ -340,28 +384,23 @@ class DiffuserPolicyNode(Node):
 
         n_near = min(48, len(pos))
         near_pos = pos[:n_near]
-        if n_near > 1:
-            swept_pos = np.concatenate([near_pos, 0.5 * (near_pos[:-1] + near_pos[1:])], axis=0)
-        else:
-            swept_pos = near_pos
+        full_swept = np.concatenate([pos, 0.5 * (pos[:-1] + pos[1:])], axis=0) if len(pos) > 1 else pos
 
-        hits = None
-        if np.any(valid):
-            hits = np.stack([
-                x + lidar[valid] * np.cos(angles[valid]),
-                y + lidar[valid] * np.sin(angles[valid]),
-            ], axis=-1)
-            dists = np.linalg.norm(swept_pos[:, None, :] - hits[None, :, :], axis=-1)
+        hits = self._get_dense_scan_hits(x, y, theta)
+        if hits is not None:
+            dists = np.linalg.norm(full_swept[:, None, :] - hits[None, :, :], axis=-1)
             min_surface_dist = np.min(dists, axis=1)
             if has_full_state:
-                v_near = np.abs(pts[:n_near, 4])
-                v_mid = 0.5 * (v_near[:-1] + v_near[1:]) if n_near > 1 else np.empty(0, dtype=np.float32)
-                v_swept = np.concatenate([v_near, v_mid], axis=0)
-                safe_dist = 0.72 + np.minimum(0.12 * v_swept, 0.25)
+                v_all = np.abs(pts[:, 4])
+                v_mid = 0.5 * (v_all[:-1] + v_all[1:]) if len(pos) > 1 else np.empty(0, dtype=np.float32)
+                v_swept = np.concatenate([v_all, v_mid], axis=0)
+                safe_dist = 0.55 + np.minimum(0.12 * v_swept, 0.25)
             else:
-                safe_dist = 0.72
+                safe_dist = 0.55
             clearance_violation = np.maximum(safe_dist - min_surface_dist, 0.0)
-            cost += 150.0 * float(np.sum(clearance_violation ** 2)) + 30.0 * float(np.max(clearance_violation))
+            cost += 200.0 * float(np.sum(clearance_violation ** 2)) + 50.0 * float(np.max(clearance_violation))
+
+        cost += self._map_collision_cost(full_swept)
 
         if acts is not None and len(acts) > 1:
             roll_pos, roll_vel = self._rollout_actions(obs, acts, n_steps=min(24, n_near))
