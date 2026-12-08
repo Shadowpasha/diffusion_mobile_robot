@@ -38,6 +38,14 @@ def generate_launch_description():
         'control_mode', default_value='actions',
         description='actions or waypoints'
     )
+    max_linear_vel_arg = DeclareLaunchArgument(
+        'max_linear_vel', default_value='0.15',
+        description='Maximum linear velocity (m/s)'
+    )
+    max_angular_vel_arg = DeclareLaunchArgument(
+        'max_angular_vel', default_value='0.4',
+        description='Maximum angular velocity (rad/s)'
+    )
 
     use_slam = LaunchConfiguration('use_slam')
     use_camera = LaunchConfiguration('use_camera')
@@ -45,6 +53,8 @@ def generate_launch_description():
     backend = LaunchConfiguration('backend')
     ddim_steps = LaunchConfiguration('ddim_steps')
     control_mode = LaunchConfiguration('control_mode')
+    max_linear_vel = LaunchConfiguration('max_linear_vel')
+    max_angular_vel = LaunchConfiguration('max_angular_vel')
 
     global_frame = PythonExpression([
         "'map' if '", use_slam, "' == 'true' else 'odom_combined'"
@@ -81,6 +91,8 @@ def generate_launch_description():
             'control_mode': control_mode,
             'dataset_path': 'data/mobile_robot_dataset.npz',
             'global_frame': global_frame,
+            'max_linear_vel': max_linear_vel,
+            'max_angular_vel': max_angular_vel,
             'n_lidar_beams': 48,
             'lidar_max_range': 6.0,
         }],
@@ -102,6 +114,8 @@ def generate_launch_description():
         backend_arg,
         ddim_steps_arg,
         control_mode_arg,
+        max_linear_vel_arg,
+        max_angular_vel_arg,
         wheeltec_robot,
         wheeltec_lidar,
         wheeltec_camera,
