@@ -37,16 +37,28 @@
 
     <!-- Cylindrical Obstacles as Mocap Bodies (for per-episode randomization) -->
     <body name="obs_1" mocap="true" pos=" 1.6  1.6 0.3">
-      <geom name="obs_geom_1" type="cylinder" size="0.5 0.3" material="obstacle_mat"/>
+      <geom name="obs_geom_1" type="cylinder" size="0.35 0.3" material="obstacle_mat"/>
     </body>
     <body name="obs_2" mocap="true" pos="-1.6  1.6 0.3">
-      <geom name="obs_geom_2" type="cylinder" size="0.5 0.3" material="obstacle_mat"/>
+      <geom name="obs_geom_2" type="cylinder" size="0.35 0.3" material="obstacle_mat"/>
     </body>
     <body name="obs_3" mocap="true" pos=" 1.6 -1.6 0.3">
-      <geom name="obs_geom_3" type="cylinder" size="0.5 0.3" material="obstacle_mat"/>
+      <geom name="obs_geom_3" type="cylinder" size="0.35 0.3" material="obstacle_mat"/>
     </body>
     <body name="obs_4" mocap="true" pos="-1.6 -1.6 0.3">
-      <geom name="obs_geom_4" type="cylinder" size="0.5 0.3" material="obstacle_mat"/>
+      <geom name="obs_geom_4" type="cylinder" size="0.35 0.3" material="obstacle_mat"/>
+    </body>
+    <body name="obs_5" mocap="true" pos=" 0.0  2.2 0.3">
+      <geom name="obs_geom_5" type="cylinder" size="0.35 0.3" material="obstacle_mat"/>
+    </body>
+    <body name="obs_6" mocap="true" pos=" 0.0 -2.2 0.3">
+      <geom name="obs_geom_6" type="cylinder" size="0.35 0.3" material="obstacle_mat"/>
+    </body>
+    <body name="obs_7" mocap="true" pos=" 2.2  0.0 0.3">
+      <geom name="obs_geom_7" type="cylinder" size="0.35 0.3" material="obstacle_mat"/>
+    </body>
+    <body name="obs_8" mocap="true" pos="-2.2  0.0 0.3">
+      <geom name="obs_geom_8" type="cylinder" size="0.35 0.3" material="obstacle_mat"/>
     </body>
 
     <!-- Target Position Marker (mocap visual body) -->

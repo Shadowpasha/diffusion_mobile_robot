@@ -148,8 +148,12 @@ class DiffusionPolicy:
         use_warm_start=False,
         warm_start_step=12,
         warm_steps=4,
+        scoring_mode='physics_informed',
         device=None,
     ):
+        if scoring_mode not in ('original', 'physics_informed'):
+            raise ValueError(f"Unsupported scoring_mode: {scoring_mode!r}. Expected 'original' or 'physics_informed'.")
+        self.scoring_mode = scoring_mode
         self.plan_stride = plan_stride
         self.guided = guided
         self.guide_scale = guide_scale
@@ -157,13 +161,14 @@ class DiffusionPolicy:
         self.tie_endpoint = tie_endpoint
         self.control_mode = control_mode
         self.waypoint_lookahead = waypoint_lookahead
-        self.n_candidates = 1 if guided else max(1, int(n_candidates))
+        self.n_candidates = max(1, int(n_candidates))
         self.use_ddim = use_ddim
         self.ddim_steps = ddim_steps
         self.use_warm_start = use_warm_start
         self.warm_start_step = warm_start_step
         self.warm_steps = warm_steps
         self.device = device or ('cuda' if torch.cuda.is_available() else 'cpu')
+        self.dt = 0.1
         self.action_queue = []
         self.current_plan = None
         self.current_raw_traj = None
@@ -208,11 +213,12 @@ class DiffusionPolicy:
             self.guide = AnalyticalNavigationGuide(
                 normalizer=self.dataset.normalizer,
                 action_dim=self.dataset.action_dim,
-                safe_margin=0.95,
+                safe_margin=0.98,
                 w_goal=3.0,
-                w_obs=6.0,
+                w_obs=8.0,
                 w_wall=4.0,
                 w_smooth=0.8,
+                w_physics=2.0,
             ).to(self.device)
 
         print(f'[ DiffusionPolicy ] Ready on {self.device} (Guided: {self.guided}, Tie Endpoint: {self.tie_endpoint}, Mode: {self.control_mode}).')
@@ -230,8 +236,9 @@ class DiffusionPolicy:
         if self.guided and self.guide is not None:
             self.guide.set_targets(goal=self.current_goal, obstacles=self.current_obstacles)
 
-    def _score_candidate_plan(self, pts, obs):
-        """Score a candidate (H, 2) path using LiDAR obstacle hits, arena bounds, and smoothness."""
+    def _score_candidate_plan_original(self, pts, obs):
+        """Original candidate scoring: LiDAR obstacle hits, arena bounds, and xy smoothness."""
+        pts = np.asarray(pts, dtype=np.float32)[:, :2]
         x, y = float(obs[0]), float(obs[1])
         theta = np.arctan2(float(obs[3]), float(obs[2]))
         lidar = obs[11:]
@@ -258,6 +265,223 @@ class DiffusionPolicy:
 
         diffs = np.diff(near_pts, axis=0)
         cost += 2.0 * float(np.sum(diffs ** 2))
+        return cost
+
+    def _score_candidate_plan(self, pts, obs, acts=None):
+        if self.scoring_mode == 'original':
+            return self._score_candidate_plan_original(pts, obs)
+        return self._score_candidate_plan_physics(pts, obs, acts=acts)
+
+    def _rollout_actions(self, obs, acts, n_steps=24):
+        """
+        Roll out predicted actions (a_v, a_omega) through an analytical 2D non-holonomic
+        unicycle model calibrated to MobileRobotEnv dynamics.
+        """
+        n_roll = min(int(n_steps), len(acts))
+        x = float(obs[0])
+        y = float(obs[1])
+        th = float(np.arctan2(float(obs[3]), float(obs[2])))
+        vf = float(obs[4])
+        om = float(obs[5])
+
+        substeps = 5
+        dt_s = self.dt / substeps
+        roll_pos = np.empty((n_roll, 2), dtype=np.float32)
+        roll_vel = np.empty(n_roll, dtype=np.float32)
+
+        for t in range(n_roll):
+            av = float(np.clip(acts[t, 0], -1.0, 1.0))
+            aw = float(np.clip(acts[t, 1], -1.0, 1.0))
+            for _ in range(substeps):
+                vf = vf + dt_s * (1.85 * av - 1.25 * vf)
+                om = om + dt_s * (18.0 * aw - 21.0 * om)
+                th = th + dt_s * om
+                x = x + dt_s * vf * np.cos(th)
+                y = y + dt_s * vf * np.sin(th)
+            roll_pos[t, 0] = x
+            roll_pos[t, 1] = y
+            roll_vel[t] = vf
+        return roll_pos, roll_vel
+
+    def _score_candidate_plan_physics(self, pts, obs, acts=None):
+        """
+        Score a candidate trajectory using a physics-informed loss combining:
+        1. Collision-free safety (swept-segment LiDAR clearance with velocity-aware
+           braking margin, known obstacle centers, and arena wall bounds).
+        2. Non-holonomic kinematic & dynamic feasibility (initial-state continuity,
+           zero lateral slip, forward/yaw ODE residuals, and acceleration/jerk smoothness).
+        3. Fast convergence speed (time-averaged & terminal goal distance, near-horizon
+           progress, and path-efficiency / anti-meandering penalty).
+
+        Supports both full observation trajectories (H, obs_dim) and legacy (H, 2) xy paths.
+        """
+        pts = np.asarray(pts, dtype=np.float32)
+        pos = pts[:, :2]
+        has_full_state = (pts.ndim == 2 and pts.shape[1] >= 6)
+
+        x, y = float(obs[0]), float(obs[1])
+        theta = np.arctan2(float(obs[3]), float(obs[2]))
+        lidar = obs[11:]
+        n_beams = len(lidar)
+        angles = theta + np.linspace(0, 2 * np.pi, n_beams, endpoint=False)
+        max_range = max(float(np.max(lidar)), 1.0)
+        valid = lidar < (max_range - 0.15)
+        cost = 0.0
+
+        n_near = min(48, len(pos))
+        near_pos = pos[:n_near]
+
+        # Swept-segment sample points (waypoints + midpoints) to prevent obstacle tunneling
+        if n_near > 1:
+            mid_pos = 0.5 * (near_pos[:-1] + near_pos[1:])
+            swept_pos = np.concatenate([near_pos, mid_pos], axis=0)
+        else:
+            swept_pos = near_pos
+
+        # 1. Collision-free safety loss (LiDAR hits + velocity-aware braking margin)
+        if np.any(valid):
+            hits = np.stack([
+                x + lidar[valid] * np.cos(angles[valid]),
+                y + lidar[valid] * np.sin(angles[valid]),
+            ], axis=-1)
+            dists = np.linalg.norm(swept_pos[:, None, :] - hits[None, :, :], axis=-1)
+            min_surface_dist = np.min(dists, axis=1)
+
+            # Robot enclosing radius is 0.44m; base safe clearance 0.72m + braking margin
+            if has_full_state:
+                v_near = np.abs(pts[:n_near, 4])
+                v_mid = 0.5 * (v_near[:-1] + v_near[1:]) if n_near > 1 else np.empty(0, dtype=np.float32)
+                v_swept = np.concatenate([v_near, v_mid], axis=0)
+                safe_dist = 0.72 + np.minimum(0.12 * v_swept, 0.25)
+            else:
+                safe_dist = 0.72
+
+            clearance_violation = np.maximum(safe_dist - min_surface_dist, 0.0)
+            cost += 150.0 * float(np.sum(clearance_violation ** 2)) + 30.0 * float(np.max(clearance_violation))
+
+        # Complement LiDAR with known obstacle centers (handles occluded back-faces)
+        if self.current_obstacles is not None and len(self.current_obstacles) > 0:
+            obs_centers = np.asarray(self.current_obstacles, dtype=np.float32)
+            dists_obs = np.linalg.norm(swept_pos[:, None, :] - obs_centers[None, :, :], axis=-1)
+            # Physical contact radius = 0.35 + 0.44 = 0.79m; enforce 0.98m safe clearance
+            center_violation = np.maximum(0.98 - dists_obs, 0.0)
+            cost += 180.0 * float(np.sum(center_violation ** 2)) + 45.0 * float(np.max(center_violation))
+
+            # Discrete-time Control Barrier Function (CBF) penalty on fast approach toward obstacles
+            if n_near > 1:
+                r_cbf = 1.02
+                alpha_cbf = 0.25
+                d2 = np.sum((near_pos[:, None, :] - obs_centers[None, :, :]) ** 2, axis=-1)
+                h = d2 - (r_cbf ** 2)
+                cbf_viol = np.maximum(-(h[1:] - (1.0 - alpha_cbf) * h[:-1]), 0.0)
+                cost += 15.0 * float(np.sum(cbf_viol ** 2))
+
+        wall_violation = np.maximum(np.abs(near_pos) - 3.45, 0.0)
+        cost += 60.0 * float(np.sum(wall_violation ** 2)) + 15.0 * float(np.max(wall_violation))
+
+        # Action-rollout verification: ensure the actual executed actions stay safe & match the plan
+        if acts is not None and len(acts) > 1:
+            roll_pos, roll_vel = self._rollout_actions(obs, acts, n_steps=min(24, n_near))
+            n_roll = len(roll_pos)
+            roll_swept = np.concatenate([roll_pos, 0.5 * (roll_pos[:-1] + roll_pos[1:])], axis=0) if n_roll > 1 else roll_pos
+
+            if np.any(valid):
+                r_dists = np.linalg.norm(roll_swept[:, None, :] - hits[None, :, :], axis=-1)
+                r_min_dist = np.min(r_dists, axis=1)
+                r_v = np.abs(roll_vel)
+                r_vmid = 0.5 * (r_v[:-1] + r_v[1:]) if n_roll > 1 else np.empty(0, dtype=np.float32)
+                r_vswept = np.concatenate([r_v, r_vmid], axis=0)
+                r_safe = 0.74 + np.minimum(0.14 * r_vswept, 0.25)
+                r_viol = np.maximum(r_safe - r_min_dist, 0.0)
+                cost += 200.0 * float(np.sum(r_viol ** 2)) + 40.0 * float(np.max(r_viol))
+
+            if self.current_obstacles is not None and len(self.current_obstacles) > 0:
+                r_obs_dists = np.linalg.norm(roll_swept[:, None, :] - obs_centers[None, :, :], axis=-1)
+                r_obs_viol = np.maximum(0.98 - r_obs_dists, 0.0)
+                cost += 220.0 * float(np.sum(r_obs_viol ** 2)) + 50.0 * float(np.max(r_obs_viol))
+
+                if n_roll > 1:
+                    r_d2 = np.sum((roll_pos[:, None, :] - obs_centers[None, :, :]) ** 2, axis=-1)
+                    r_h = r_d2 - (1.02 ** 2)
+                    r_cbf_viol = np.maximum(-(r_h[1:] - 0.75 * r_h[:-1]), 0.0)
+                    cost += 20.0 * float(np.sum(r_cbf_viol ** 2))
+
+            r_wall_viol = np.maximum(np.abs(roll_pos) - 3.45, 0.0)
+            cost += 80.0 * float(np.sum(r_wall_viol ** 2))
+
+            # Penalize divergence between action rollout and planned xy trajectory
+            if n_near > 1:
+                plan_ref = near_pos[1:n_roll + 1] if len(near_pos) > n_roll else near_pos[:n_roll]
+                m = min(len(roll_pos), len(plan_ref))
+                if m > 0:
+                    roll_mismatch = np.sum((roll_pos[:m] - plan_ref[:m]) ** 2, axis=-1)
+                    cost += 20.0 * float(np.mean(roll_mismatch))
+
+        # 2. Physics-informed non-holonomic kinematic & dynamic feasibility loss
+        dp = np.diff(near_pos, axis=0) if n_near > 1 else np.zeros((0, 2), dtype=np.float32)
+        if has_full_state and n_near > 1:
+            cos_th = pts[:n_near, 2]
+            sin_th = pts[:n_near, 3]
+            v_fwd = pts[:n_near, 4]
+            omega = pts[:n_near, 5]
+
+            # Initial-state continuity with current observation
+            init_pos_err = float(np.sum((near_pos[0] - obs[:2]) ** 2))
+            init_head_err = float((cos_th[0] - obs[2]) ** 2 + (sin_th[0] - obs[3]) ** 2)
+            cost += 25.0 * init_pos_err + 10.0 * init_head_err
+
+            # Non-holonomic zero-lateral-slip & unicycle velocity ODE residual
+            c_prev = cos_th[:-1]
+            s_prev = sin_th[:-1]
+            lat_slip = -dp[:, 0] * s_prev + dp[:, 1] * c_prev
+            fwd_disp = dp[:, 0] * c_prev + dp[:, 1] * s_prev
+            vel_residual = fwd_disp - v_fwd[:-1] * self.dt
+
+            # Signed heading increment dtheta = atan2(sin(th[t+1]-th[t]), cos(th[t+1]-th[t]))
+            sin_dth = sin_th[1:] * c_prev - cos_th[1:] * s_prev
+            cos_dth = cos_th[1:] * c_prev + sin_th[1:] * s_prev
+            dtheta = np.arctan2(sin_dth, cos_dth)
+            omega_residual = dtheta - omega[:-1] * self.dt
+
+            cost += 80.0 * float(np.sum(lat_slip ** 2))
+            cost += 40.0 * float(np.sum(vel_residual ** 2))
+            cost += 20.0 * float(np.sum(omega_residual ** 2))
+
+            # Dynamic smoothness: linear/angular acceleration & control smoothness
+            dv = np.diff(v_fwd)
+            domega = np.diff(omega)
+            cost += 1.5 * float(np.sum(dv ** 2)) + 0.8 * float(np.sum(domega ** 2))
+
+        if len(dp) > 0:
+            cost += 2.0 * float(np.sum(dp ** 2))
+        if n_near > 2:
+            ddp = np.diff(near_pos, n=2, axis=0)
+            cost += 8.0 * float(np.sum(ddp ** 2))
+        if acts is not None and len(acts) > 1:
+            da = np.diff(acts[:n_near], axis=0)
+            cost += 1.0 * float(np.sum(da ** 2))
+
+        # 3. Fast convergence speed loss (goal progress & path efficiency)
+        goal = self.current_goal
+        if goal is None and len(obs) >= 8:
+            cos_0, sin_0 = float(obs[2]), float(obs[3])
+            gx = x + cos_0 * float(obs[6]) - sin_0 * float(obs[7])
+            gy = y + sin_0 * float(obs[6]) + cos_0 * float(obs[7])
+            goal = np.array([gx, gy], dtype=np.float32)
+
+        if goal is not None and len(pos) > 0:
+            goal_dists = np.linalg.norm(pos - goal[None, :], axis=-1)
+            n_prog = min(24, len(pos))
+            d0 = float(np.linalg.norm(obs[:2] - goal))
+            progress = d0 - float(goal_dists[n_prog - 1])
+            arc_len = float(np.sum(np.linalg.norm(np.diff(pos[:n_prog], axis=0), axis=-1))) if n_prog > 1 else 0.0
+            excess_len = max(arc_len - max(progress, 0.0), 0.0)
+
+            cost += 4.0 * float(np.mean(goal_dists))
+            cost += 6.0 * float(goal_dists[n_prog - 1])
+            cost += 4.0 * float(goal_dists[-1])
+            cost += 2.5 * excess_len
+
         return cost
 
     def _track_waypoints(self, obs):
@@ -364,10 +588,13 @@ class DiffusionPolicy:
             if batch_size > 1:
                 best_cost = float('inf')
                 for k in range(batch_size):
+                    cand_acts = self.dataset.normalizer.unnormalize(
+                        trajectories[k, :, :self.dataset.action_dim], 'actions'
+                    )
                     cand_obs = self.dataset.normalizer.unnormalize(
                         trajectories[k, :, self.dataset.action_dim:], 'observations'
                     )
-                    cand_cost = self._score_candidate_plan(cand_obs[:, :2], obs)
+                    cand_cost = self._score_candidate_plan(cand_obs, obs, acts=cand_acts)
                     if cand_cost < best_cost:
                         best_cost = cand_cost
                         best_idx = k
@@ -378,7 +605,15 @@ class DiffusionPolicy:
             normed_preds = trajectories[best_idx, :, self.dataset.action_dim:]
             self.current_plan = self.dataset.normalizer.unnormalize(normed_preds, 'observations')
 
-            num_to_queue = min(self.plan_stride, len(acts))
+            effective_stride = self.plan_stride
+            if self.scoring_mode == 'physics_informed' and len(obs) > 11:
+                min_lidar = float(np.min(obs[11:]))
+                if min_lidar < 1.05:
+                    effective_stride = 1
+                elif min_lidar < 1.35:
+                    effective_stride = min(self.plan_stride, 2)
+
+            num_to_queue = min(effective_stride, len(acts))
             self.action_queue = [acts[i] for i in range(num_to_queue)]
             self._plan_step_count = 0
             self._wp_idx = min(3, len(self.current_plan) - 1)
@@ -497,6 +732,7 @@ def run_simulation_test(
     use_warm_start=False,
     warm_start_step=12,
     warm_steps=4,
+    scoring_mode='physics_informed',
     step_delay=0.05,
     headless=False,
     save_video_path=None,
@@ -527,6 +763,7 @@ def run_simulation_test(
             use_warm_start=use_warm_start,
             warm_start_step=warm_start_step,
             warm_steps=warm_steps,
+            scoring_mode=scoring_mode,
         )
         n_lidar_beams = max(1, policy.dataset.observation_dim - 11)
         env = MobileRobotEnv(
@@ -703,8 +940,16 @@ def run_simulation_test(
     # Save recorded video if requested
     if save_video_path and len(recorded_frames) > 0:
         os.makedirs(os.path.dirname(os.path.abspath(save_video_path)), exist_ok=True)
-        imageio.mimsave(save_video_path, recorded_frames, fps=20)
-        print(f'\nSaved simulation MP4 video with visual overlays to: {save_video_path}')
+        try:
+            imageio.mimsave(save_video_path, recorded_frames, fps=20)
+            print(f'\nSaved simulation video with visual overlays to: {save_video_path}')
+        except ValueError as e:
+            gif_path = os.path.splitext(save_video_path)[0] + '.gif'
+            try:
+                imageio.mimsave(gif_path, recorded_frames, fps=20)
+                print(f'\n[Warning] MP4 backend unavailable ({e}); saved GIF instead to: {gif_path}')
+            except Exception as gif_err:
+                print(f'\n[Warning] Could not save video ({e}); GIF fallback also failed ({gif_err}).')
 
     # Print summary evaluation metrics
     print(f'\n================ Evaluation Summary ================')
@@ -745,6 +990,7 @@ if __name__ == '__main__':
     parser.add_argument('--warm_start', action='store_true', help='Warm-start replanning from shifted previous trajectory')
     parser.add_argument('--warm_step', type=int, default=12, help='Warm-start noise injection step')
     parser.add_argument('--warm_denoise_steps', type=int, default=4, help='Number of reverse steps for warm-start')
+    parser.add_argument('--scoring_mode', type=str, default='physics_informed', choices=['original', 'physics_informed'], help='Candidate path selection scoring mode')
     parser.add_argument('--save_dataset', action='store_true', help='Append clean successful episodes to --dataset_path')
     parser.add_argument('--dataset_path', type=str, default='data/mobile_robot_dataset.npz', help='Dataset .npz path for --save_dataset')
     parser.add_argument('--repeat_manual', type=int, default=1, help='Repeat saved manual episodes N times to balance dataset weight')
@@ -766,6 +1012,7 @@ if __name__ == '__main__':
         use_warm_start=args.warm_start,
         warm_start_step=args.warm_step,
         warm_steps=args.warm_denoise_steps,
+        scoring_mode=args.scoring_mode,
         step_delay=args.delay,
         headless=args.headless,
         save_video_path=args.save_video,

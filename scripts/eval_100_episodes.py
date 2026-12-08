@@ -20,6 +20,9 @@ def run_eval_100(
     ddim_steps=10,
     stride=4,
     n_candidates=8,
+    guided=False,
+    guide_scale=0.05,
+    scoring_mode='physics_informed',
     seed_offset=1000,
     output_json='data/eval_100_results.json',
     output_png='data/eval_100_failures.png',
@@ -34,12 +37,14 @@ def run_eval_100(
     policy = DiffusionPolicy(
         logdir='logs/MobileRobotNav-v0/diffusion/navigation_H128_T50',
         plan_stride=stride,
-        guided=False,
+        guided=guided,
+        guide_scale=guide_scale,
         tie_endpoint=True,
         control_mode='actions',
         n_candidates=n_candidates,
-        use_ddim=True,
+        use_ddim=not guided,
         ddim_steps=ddim_steps,
+        scoring_mode=scoring_mode,
     )
 
     results = []
@@ -176,8 +181,8 @@ def run_eval_100(
             ax.set_ylim(-4.1, 4.1)
             ax.set_aspect('equal')
             for ox, oy in r['obstacles']:
-                ax.add_patch(plt.Circle((ox, oy), 0.5, color='red', alpha=0.45))
-                ax.add_patch(plt.Circle((ox, oy), 0.5 + 0.44, color='red', fill=False, linestyle='--', alpha=0.35))
+                ax.add_patch(plt.Circle((ox, oy), env.obstacle_radius, color='red', alpha=0.45))
+                ax.add_patch(plt.Circle((ox, oy), env.obstacle_radius + env.robot_radius, color='red', fill=False, linestyle='--', alpha=0.35))
             pts = np.array([p[:2] for p in r['trajectory']])
             ax.plot(pts[:, 0], pts[:, 1], 'b-', linewidth=2, label='Executed')
             if r['plan_at_collision']:
@@ -204,10 +209,16 @@ if __name__ == '__main__':
     parser.add_argument('--ddim_steps', type=int, default=10)
     parser.add_argument('--stride', type=int, default=4)
     parser.add_argument('--n_candidates', type=int, default=8)
+    parser.add_argument('--guided', action='store_true', help='Enable physics-informed reverse diffusion guidance')
+    parser.add_argument('--guide_scale', type=float, default=0.05)
+    parser.add_argument('--scoring_mode', type=str, default='physics_informed', choices=['original', 'physics_informed'])
     args = parser.parse_args()
     run_eval_100(
         episodes=args.episodes,
         ddim_steps=args.ddim_steps,
         stride=args.stride,
         n_candidates=args.n_candidates,
+        guided=args.guided,
+        guide_scale=args.guide_scale,
+        scoring_mode=args.scoring_mode,
     )

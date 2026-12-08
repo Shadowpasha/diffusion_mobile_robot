@@ -47,7 +47,7 @@ class MobileRobotEnv(gym.Env):
         if self.model.nmocap > 0:
             self.target_mocap_id = self.model.body('target').mocapid[0]
             self.obs_mocap_ids = []
-            for i in range(4):
+            for i in range(8):
                 try:
                     bid = self.model.body(f'obs_{i+1}').mocapid[0]
                     if bid >= 0:
@@ -75,13 +75,18 @@ class MobileRobotEnv(gym.Env):
         self._dataset = None
 
         # Obstacle definitions matching mobile_robot.xml (updated dynamically when randomized)
+        self.n_obstacles = 8
         self.obstacles = np.array([
             [ 1.6,  1.6],
             [-1.6,  1.6],
             [ 1.6, -1.6],
             [-1.6, -1.6],
+            [ 0.0,  2.2],
+            [ 0.0, -2.2],
+            [ 2.2,  0.0],
+            [-2.2,  0.0],
         ], dtype=np.float32)
-        self.obstacle_radius = 0.5
+        self.obstacle_radius = 0.35
         self.robot_radius = 0.44
         self.arena_limit = 3.4
         self.wheel_radius = 0.100
@@ -201,7 +206,7 @@ class MobileRobotEnv(gym.Env):
             np.random.seed(seed)
         return [seed]
 
-    def _is_valid_point(self, point, min_dist_obs=1.26):
+    def _is_valid_point(self, point, min_dist_obs=1.05):
         if np.any(np.abs(point) > self.arena_limit):
             return False
         for obs in self.obstacles:
@@ -209,7 +214,7 @@ class MobileRobotEnv(gym.Env):
                 return False
         return True
 
-    def _sample_valid_position(self, min_dist_obs=1.26):
+    def _sample_valid_position(self, min_dist_obs=1.05):
         for _ in range(200):
             pt = np.random.uniform(-self.arena_limit, self.arena_limit, size=(2,)).astype(np.float32)
             if self._is_valid_point(pt, min_dist_obs=min_dist_obs):
@@ -221,25 +226,37 @@ class MobileRobotEnv(gym.Env):
         Samples random obstacle positions ensuring they stay within the arena
         and maintain at least min_dist_between from one another.
         """
-        min_dist_between = 2.0 * self.obstacle_radius + 0.6  # 1.6m
-        spawn_limit = 2.4
+        n_obs = self.n_obstacles
+        min_dist_between = 2.0 * self.obstacle_radius + 0.95  # 1.65m (> 0.88m robot width gap)
+        spawn_limit = 2.75
+        fallback_coords = [
+            np.array([ 1.6,  1.6], dtype=np.float32),
+            np.array([-1.6,  1.6], dtype=np.float32),
+            np.array([ 1.6, -1.6], dtype=np.float32),
+            np.array([-1.6, -1.6], dtype=np.float32),
+            np.array([ 0.0,  2.2], dtype=np.float32),
+            np.array([ 0.0, -2.2], dtype=np.float32),
+            np.array([ 2.2,  0.0], dtype=np.float32),
+            [-2.2,  0.0],
+        ]
         placed = []
-        for _ in range(4):
+        for _ in range(n_obs):
             valid = False
-            for _ in range(300):
+            for _ in range(400):
                 pt = np.random.uniform(-spawn_limit, spawn_limit, size=(2,)).astype(np.float32)
                 if all(np.linalg.norm(pt - other) >= min_dist_between for other in placed):
                     placed.append(pt)
                     valid = True
                     break
             if not valid:
-                fallback_coords = [
-                    np.array([ 1.6,  1.6], dtype=np.float32),
-                    np.array([-1.6,  1.6], dtype=np.float32),
-                    np.array([ 1.6, -1.6], dtype=np.float32),
-                    np.array([-1.6, -1.6], dtype=np.float32),
-                ]
-                placed.append(fallback_coords[len(placed)])
+                # Pick first fallback coordinate that does not overlap already-placed obstacles
+                chosen = None
+                for fb in fallback_coords:
+                    fb_arr = np.asarray(fb, dtype=np.float32)
+                    if all(np.linalg.norm(fb_arr - other) >= 2.0 * self.obstacle_radius + 0.1 for other in placed):
+                        chosen = fb_arr
+                        break
+                placed.append(chosen if chosen is not None else np.asarray(fallback_coords[len(placed)], dtype=np.float32))
         return np.array(placed, dtype=np.float32)
 
     def reset(self, start_pos=None, goal_pos=None, obstacle_positions=None, seed=None):
@@ -251,7 +268,7 @@ class MobileRobotEnv(gym.Env):
         # Randomize or set obstacle positions
         if obstacle_positions is not None:
             self.obstacles = np.array(obstacle_positions, dtype=np.float32)
-        elif self.randomize_obstacles and len(self.obs_mocap_ids) == 4:
+        elif self.randomize_obstacles and len(self.obs_mocap_ids) > 0:
             self.obstacles = self._sample_obstacle_positions()
 
         # Update obstacle mocap bodies in MuJoCo
