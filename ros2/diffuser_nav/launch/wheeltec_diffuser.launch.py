@@ -80,7 +80,7 @@ def generate_launch_description():
 
     slam_mapping = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(os.path.join(pkg_diffuser, 'launch', 'mapping.launch.py')),
-        launch_arguments={'use_sim_time': 'false'}.items(),
+        launch_arguments={'use_sim_time': 'false', 'use_rviz': 'false'}.items(),
         condition=IfCondition(use_slam),
     )
 
