@@ -105,8 +105,8 @@ class DiffuserPolicyNode(Node):
     def __init__(self):
         super().__init__('diffuser_policy')
 
-        self.declare_parameter('repo_root', '.')
-        self.declare_parameter('backend', 'pytorch')
+        self.declare_parameter('repo_root', '/home/wheeltec/ros2_ws/src/diffusion_mobile_robot')
+        self.declare_parameter('backend', 'onnx')
         self.declare_parameter('logdir', 'logs/MobileRobotNav-v0/diffusion/navigation_H128_T50')
         self.declare_parameter('onnx_path', 'data/temporal_unet.onnx')
         self.declare_parameter('dataset_path', 'data/mobile_robot_dataset.npz')
@@ -121,6 +121,7 @@ class DiffuserPolicyNode(Node):
         self.declare_parameter('ddim_steps', 10)
         self.declare_parameter('n_candidates', 4)
         self.declare_parameter('control_mode', 'actions')
+        self.declare_parameter('scoring_mode', 'physics')
         self.declare_parameter('waypoint_lookahead', 0.45)
         self.declare_parameter('n_lidar_beams', 48)
         self.declare_parameter('lidar_max_range', 6.0)
@@ -143,6 +144,8 @@ class DiffuserPolicyNode(Node):
         self.ddim_steps = int(self.get_parameter('ddim_steps').value)
         self.n_candidates = int(self.get_parameter('n_candidates').value)
         self.control_mode = self.get_parameter('control_mode').value
+        self.scoring_mode = self.get_parameter('scoring_mode').value
+        self.dt = 1.0 / self.control_hz
         self.waypoint_lookahead = float(self.get_parameter('waypoint_lookahead').value)
         self.n_lidar_beams = int(self.get_parameter('n_lidar_beams').value)
         self.lidar_max_range = float(self.get_parameter('lidar_max_range').value)
@@ -186,7 +189,8 @@ class DiffuserPolicyNode(Node):
         self.timer = self.create_timer(1.0 / self.control_hz, self._control_step)
         self.get_logger().info(
             f'DiffuserPolicyNode ready (backend={self.backend}, ddim_steps={self.ddim_steps}, '
-            f'control_mode={self.control_mode}). Send a goal to {self.get_parameter("goal_topic").value}.'
+            f'control_mode={self.control_mode}, scoring_mode={self.scoring_mode}). '
+            f'Send a goal to {self.get_parameter("goal_topic").value}.'
         )
 
     @staticmethod
@@ -262,7 +266,13 @@ class DiffuserPolicyNode(Node):
             q = self.latest_odom.pose.pose.orientation
             return float(p.x), float(p.y), yaw_from_quaternion(q)
 
-    def _score_candidate(self, pts, obs):
+    def _score_candidate(self, pts, obs, acts=None):
+        if self.scoring_mode == 'original':
+            return self._score_candidate_original(pts, obs)
+        return self._score_candidate_physics(pts, obs, acts=acts)
+
+    def _score_candidate_original(self, pts, obs):
+        pts = np.asarray(pts, dtype=np.float32)[:, :2]
         x, y = float(obs[0]), float(obs[1])
         theta = math.atan2(float(obs[3]), float(obs[2]))
         lidar = obs[11:]
@@ -280,6 +290,154 @@ class DiffuserPolicyNode(Node):
             cost += 120.0 * float(np.sum(viol ** 2)) + 20.0 * float(np.max(viol))
         diffs = np.diff(near_pts, axis=0)
         cost += 2.0 * float(np.sum(diffs ** 2))
+        return cost
+
+    def _rollout_actions(self, obs, acts, n_steps=24):
+        """Roll out predicted actions through an analytical 2D unicycle model."""
+        n_roll = min(int(n_steps), len(acts))
+        x = float(obs[0])
+        y = float(obs[1])
+        th = math.atan2(float(obs[3]), float(obs[2]))
+        vf = float(obs[4])
+        om = float(obs[5])
+
+        substeps = 5
+        dt_s = self.dt / substeps
+        roll_pos = np.empty((n_roll, 2), dtype=np.float32)
+        roll_vel = np.empty(n_roll, dtype=np.float32)
+
+        for t in range(n_roll):
+            av = float(np.clip(acts[t, 0], -1.0, 1.0))
+            aw = float(np.clip(acts[t, 1], -1.0, 1.0))
+            for _ in range(substeps):
+                vf = vf + dt_s * (1.85 * av - 1.25 * vf)
+                om = om + dt_s * (18.0 * aw - 21.0 * om)
+                th = th + dt_s * om
+                x = x + dt_s * vf * math.cos(th)
+                y = y + dt_s * vf * math.sin(th)
+            roll_pos[t, 0] = x
+            roll_pos[t, 1] = y
+            roll_vel[t] = vf
+        return roll_pos, roll_vel
+
+    def _score_candidate_physics(self, pts, obs, acts=None):
+        """
+        Score a candidate trajectory using a physics-informed loss:
+        1. Swept-segment LiDAR clearance with velocity-aware braking margin + action rollout check.
+        2. Non-holonomic zero-lateral-slip, velocity/yaw ODE residuals, and dynamic smoothness.
+        3. Goal progress and path-efficiency loss.
+        """
+        pts = np.asarray(pts, dtype=np.float32)
+        pos = pts[:, :2]
+        has_full_state = (pts.ndim == 2 and pts.shape[1] >= 6)
+
+        x, y = float(obs[0]), float(obs[1])
+        theta = math.atan2(float(obs[3]), float(obs[2]))
+        lidar = obs[11:]
+        angles = theta + np.linspace(0.0, 2.0 * np.pi, len(lidar), endpoint=False)
+        valid = lidar < (self.lidar_max_range - 0.15)
+        cost = 0.0
+
+        n_near = min(48, len(pos))
+        near_pos = pos[:n_near]
+        if n_near > 1:
+            swept_pos = np.concatenate([near_pos, 0.5 * (near_pos[:-1] + near_pos[1:])], axis=0)
+        else:
+            swept_pos = near_pos
+
+        hits = None
+        if np.any(valid):
+            hits = np.stack([
+                x + lidar[valid] * np.cos(angles[valid]),
+                y + lidar[valid] * np.sin(angles[valid]),
+            ], axis=-1)
+            dists = np.linalg.norm(swept_pos[:, None, :] - hits[None, :, :], axis=-1)
+            min_surface_dist = np.min(dists, axis=1)
+            if has_full_state:
+                v_near = np.abs(pts[:n_near, 4])
+                v_mid = 0.5 * (v_near[:-1] + v_near[1:]) if n_near > 1 else np.empty(0, dtype=np.float32)
+                v_swept = np.concatenate([v_near, v_mid], axis=0)
+                safe_dist = 0.72 + np.minimum(0.12 * v_swept, 0.25)
+            else:
+                safe_dist = 0.72
+            clearance_violation = np.maximum(safe_dist - min_surface_dist, 0.0)
+            cost += 150.0 * float(np.sum(clearance_violation ** 2)) + 30.0 * float(np.max(clearance_violation))
+
+        if acts is not None and len(acts) > 1:
+            roll_pos, roll_vel = self._rollout_actions(obs, acts, n_steps=min(24, n_near))
+            n_roll = len(roll_pos)
+            roll_swept = np.concatenate([roll_pos, 0.5 * (roll_pos[:-1] + roll_pos[1:])], axis=0) if n_roll > 1 else roll_pos
+
+            if hits is not None:
+                r_dists = np.linalg.norm(roll_swept[:, None, :] - hits[None, :, :], axis=-1)
+                r_min_dist = np.min(r_dists, axis=1)
+                r_v = np.abs(roll_vel)
+                r_vmid = 0.5 * (r_v[:-1] + r_v[1:]) if n_roll > 1 else np.empty(0, dtype=np.float32)
+                r_vswept = np.concatenate([r_v, r_vmid], axis=0)
+                r_safe = 0.74 + np.minimum(0.14 * r_vswept, 0.25)
+                r_viol = np.maximum(r_safe - r_min_dist, 0.0)
+                cost += 200.0 * float(np.sum(r_viol ** 2)) + 40.0 * float(np.max(r_viol))
+
+            if n_near > 1:
+                plan_ref = near_pos[1:n_roll + 1] if len(near_pos) > n_roll else near_pos[:n_roll]
+                m = min(len(roll_pos), len(plan_ref))
+                if m > 0:
+                    roll_mismatch = np.sum((roll_pos[:m] - plan_ref[:m]) ** 2, axis=-1)
+                    cost += 20.0 * float(np.mean(roll_mismatch))
+
+        dp = np.diff(near_pos, axis=0) if n_near > 1 else np.zeros((0, 2), dtype=np.float32)
+        if has_full_state and n_near > 1:
+            cos_th = pts[:n_near, 2]
+            sin_th = pts[:n_near, 3]
+            v_fwd = pts[:n_near, 4]
+            omega = pts[:n_near, 5]
+
+            init_pos_err = float(np.sum((near_pos[0] - obs[:2]) ** 2))
+            init_head_err = float((cos_th[0] - obs[2]) ** 2 + (sin_th[0] - obs[3]) ** 2)
+            cost += 25.0 * init_pos_err + 10.0 * init_head_err
+
+            c_prev = cos_th[:-1]
+            s_prev = sin_th[:-1]
+            lat_slip = -dp[:, 0] * s_prev + dp[:, 1] * c_prev
+            fwd_disp = dp[:, 0] * c_prev + dp[:, 1] * s_prev
+            vel_residual = fwd_disp - v_fwd[:-1] * self.dt
+
+            sin_dth = sin_th[1:] * c_prev - cos_th[1:] * s_prev
+            cos_dth = cos_th[1:] * c_prev + sin_th[1:] * s_prev
+            dtheta = np.arctan2(sin_dth, cos_dth)
+            omega_residual = dtheta - omega[:-1] * self.dt
+
+            cost += 80.0 * float(np.sum(lat_slip ** 2))
+            cost += 40.0 * float(np.sum(vel_residual ** 2))
+            cost += 20.0 * float(np.sum(omega_residual ** 2))
+
+            dv = np.diff(v_fwd)
+            domega = np.diff(omega)
+            cost += 1.5 * float(np.sum(dv ** 2)) + 0.8 * float(np.sum(domega ** 2))
+
+        if len(dp) > 0:
+            cost += 2.0 * float(np.sum(dp ** 2))
+        if n_near > 2:
+            ddp = np.diff(near_pos, n=2, axis=0)
+            cost += 8.0 * float(np.sum(ddp ** 2))
+        if acts is not None and len(acts) > 1:
+            da = np.diff(acts[:n_near], axis=0)
+            cost += 1.0 * float(np.sum(da ** 2))
+
+        goal = self.active_goal
+        if goal is not None and len(pos) > 0:
+            goal_dists = np.linalg.norm(pos - goal[None, :], axis=-1)
+            n_prog = min(24, len(pos))
+            d0 = float(np.linalg.norm(obs[:2] - goal))
+            progress = d0 - float(goal_dists[n_prog - 1])
+            arc_len = float(np.sum(np.linalg.norm(np.diff(pos[:n_prog], axis=0), axis=-1))) if n_prog > 1 else 0.0
+            excess_len = max(arc_len - max(progress, 0.0), 0.0)
+
+            cost += 4.0 * float(np.mean(goal_dists))
+            cost += 6.0 * float(goal_dists[n_prog - 1])
+            cost += 4.0 * float(goal_dists[-1])
+            cost += 2.5 * excess_len
+
         return cost
 
     def _plan(self, obs):
@@ -307,7 +465,7 @@ class DiffuserPolicyNode(Node):
         if self.n_candidates > 1:
             best_cost = float('inf')
             for k in range(self.n_candidates):
-                c = self._score_candidate(preds_batch[k, :, :2], obs)
+                c = self._score_candidate(preds_batch[k], obs, acts=acts_batch[k])
                 if c < best_cost:
                     best_cost = c
                     best_idx = k

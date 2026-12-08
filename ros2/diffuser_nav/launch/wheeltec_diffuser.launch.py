@@ -38,6 +38,10 @@ def generate_launch_description():
         'control_mode', default_value='actions',
         description='actions or waypoints'
     )
+    scoring_mode_arg = DeclareLaunchArgument(
+        'scoring_mode', default_value='physics',
+        description='Candidate scoring mode: physics or original'
+    )
     max_linear_vel_arg = DeclareLaunchArgument(
         'max_linear_vel', default_value='0.15',
         description='Maximum linear velocity (m/s)'
@@ -53,6 +57,7 @@ def generate_launch_description():
     backend = LaunchConfiguration('backend')
     ddim_steps = LaunchConfiguration('ddim_steps')
     control_mode = LaunchConfiguration('control_mode')
+    scoring_mode = LaunchConfiguration('scoring_mode')
     max_linear_vel = LaunchConfiguration('max_linear_vel')
     max_angular_vel = LaunchConfiguration('max_angular_vel')
 
@@ -89,6 +94,7 @@ def generate_launch_description():
             'backend': backend,
             'ddim_steps': ddim_steps,
             'control_mode': control_mode,
+            'scoring_mode': scoring_mode,
             'dataset_path': 'data/mobile_robot_dataset.npz',
             'global_frame': global_frame,
             'max_linear_vel': max_linear_vel,
@@ -114,6 +120,7 @@ def generate_launch_description():
         backend_arg,
         ddim_steps_arg,
         control_mode_arg,
+        scoring_mode_arg,
         max_linear_vel_arg,
         max_angular_vel_arg,
         wheeltec_robot,
