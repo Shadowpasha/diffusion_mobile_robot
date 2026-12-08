@@ -12,7 +12,7 @@ def generate_launch_description():
     default_rviz = os.path.join(pkg_share, 'rviz', 'diffuser_nav.rviz')
 
     mode_arg = DeclareLaunchArgument('mode', default_value='infer', description='collect (Nav2 recording) or infer (Diffuser policy)')
-    repo_root_arg = DeclareLaunchArgument('repo_root', default_value=os.getcwd(), description='Path to diffuser-main repository root')
+    repo_root_arg = DeclareLaunchArgument('repo_root', default_value='/home/wheeltec/ros2_ws/src/diffusion_mobile_robot', description='Path to diffusion_mobile_robot repository root')
     backend_arg = DeclareLaunchArgument('backend', default_value='onnx', description='Inference backend: onnx or pytorch')
     ddim_steps_arg = DeclareLaunchArgument('ddim_steps', default_value='10', description='Number of DDIM denoising steps')
     control_mode_arg = DeclareLaunchArgument('control_mode', default_value='actions', description='actions or waypoints')

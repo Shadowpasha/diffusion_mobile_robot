@@ -38,7 +38,7 @@ class Nav2DataCollectorNode(Node):
         self.declare_parameter('global_frame', 'map')
         self.declare_parameter('base_frame', 'base_link')
         self.declare_parameter('goal_topic', '/goal_pose')
-        self.declare_parameter('odom_topic', '/odom')
+        self.declare_parameter('odom_topic', '/odom_combined')
         self.declare_parameter('scan_topic', '/scan')
         self.declare_parameter('cmd_vel_topic', '/cmd_vel')
         self.declare_parameter('record_hz', 10.0)
@@ -47,8 +47,8 @@ class Nav2DataCollectorNode(Node):
         self.declare_parameter('goal_threshold', 0.45)
         self.declare_parameter('max_episode_steps', 320)
         self.declare_parameter('min_episode_steps', 8)
-        self.declare_parameter('max_linear_vel', 1.0)
-        self.declare_parameter('max_angular_vel', 2.0)
+        self.declare_parameter('max_linear_vel', 0.25)
+        self.declare_parameter('max_angular_vel', 0.6)
 
         self.dataset_path = os.path.abspath(self.get_parameter('dataset_path').value)
         self.global_frame = self.get_parameter('global_frame').value

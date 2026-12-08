@@ -7,7 +7,7 @@ slam_toolbox:
     ceres_dogleg_type: TRADITIONAL_DOGLEG
     ceres_loss_function: None
 
-    odom_frame: odom
+    odom_frame: odom_combined
     map_frame: map
     base_frame: base_link
     scan_topic: /scan
