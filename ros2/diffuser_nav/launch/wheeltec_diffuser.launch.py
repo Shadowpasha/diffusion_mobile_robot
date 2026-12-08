@@ -10,8 +10,10 @@ from launch_ros.actions import Node
 
 def generate_launch_description():
     pkg_diffuser = get_package_share_directory('diffuser_nav')
+    pkg_slam = get_package_share_directory('slam_toolbox')
     pkg_wheeltec = get_package_share_directory('turn_on_wheeltec_robot')
     wheeltec_launch_dir = os.path.join(pkg_wheeltec, 'launch')
+    default_slam_params = os.path.join(pkg_diffuser, 'config', 'slam_toolbox_params.yaml')
     default_rviz = os.path.join(pkg_diffuser, 'rviz', 'diffuser_nav.rviz')
 
     use_slam_arg = DeclareLaunchArgument(
@@ -79,8 +81,8 @@ def generate_launch_description():
     )
 
     slam_mapping = IncludeLaunchDescription(
-        PythonLaunchDescriptionSource(os.path.join(pkg_diffuser, 'launch', 'mapping.launch.py')),
-        launch_arguments={'use_sim_time': 'false', 'use_rviz': 'false'}.items(),
+        PythonLaunchDescriptionSource(os.path.join(pkg_slam, 'launch', 'online_async_launch.py')),
+        launch_arguments={'use_sim_time': 'false', 'slam_params_file': default_slam_params}.items(),
         condition=IfCondition(use_slam),
     )
 
